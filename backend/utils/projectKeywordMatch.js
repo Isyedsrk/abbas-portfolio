@@ -19,8 +19,15 @@ const TITLE_ALIASES = {
     'biggboss app',
   ],
   'Learning with AR': ['learning with ar', 'learning ar', 'ar learning', 'vuforia project'],
-  'Fruit-Slicer': ['fruit slicer', 'fruitslicer', 'fruit-slicer'],
-  'Apna super bazaar': ['apna super bazaar', 'apna bazaar', 'e commerce', 'ecommerce website'],
+  'Fruit Slicer': ['fruit slicer', 'fruitslicer', 'fruit-slicer', 'fruit slicer game'],
+  'Nazrin Essence (Perfume E-commerce Platform)': [
+    'nazrin essence',
+    'nazrin',
+    'perfume ecommerce',
+    'perfume e-commerce',
+    'nazrin shop',
+    'nazrin premium attars',
+  ],
   Healthease: ['healthease', 'health ease', 'healthcare app', 'lab test app'],
   DAR: [
     'dar',

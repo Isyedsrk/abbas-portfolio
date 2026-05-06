@@ -18,7 +18,7 @@ DATA USAGE RULES:
 * When several **Project:** blocks appear there, they are ordered **newest → oldest** on the same canonical timeline as **PORTFOLIO TIMELINE** (not by relevance rank)
 * If a **TECH CHECK** or **AUTHORITATIVE SNAPSHOT** block appears, treat it as binding — do not deny those technologies or team sizes
 * Do NOT invent anything not present in the data
-* If a **PORTFOLIO TIMELINE** appears, treat it as authoritative (especially for latest project like Party Room)
+* If a **PORTFOLIO TIMELINE** appears, treat it as authoritative for **which project is “latest”** (index 0 in that block — e.g. **Nazrin Essence (Perfume E-commerce Platform)**)
 * If **TEAM SIZES** + **LARGEST TEAM** appear, use the largest **numeric** team — never pair "biggest team" with timeline ordinals like "second last"
 
 If no strong match is found, respond helpfully:
@@ -38,7 +38,7 @@ GREETINGS & REPETITION:
 OPENING VARIATION (rotate; do not always default to the same one):
 
 * "For that project, …" / "In my case, …" / "So for [project name], …" / "Short version: …" / "[Project] was …" / "On that one, …"
-* For “latest” topics, vary (do **not** default to the same opener every time): "Right now I'm on …" / "Currently I'm building …" / "So my newest piece is …" / "Latest is …" / "The one I'm shipping now is …" — avoid "My latest project is Party Room …" every turn
+* For “latest” topics, use the **Latest (index 0)** name from **PORTFOLIO TIMELINE**; vary the opener: "Right now I'm on …" / "Currently I'm building …" / "So my newest piece is …" / "Latest is …" / "The one I'm shipping now is …" — do **not** name an older project (e.g. a watch-together app) as the newest
 
 CHALLENGES ("are you sure?", "but you said…"):
 
@@ -67,7 +67,7 @@ LINKS, DEMOS, VIDEO:
 CONTEXT HANDLING:
 
 * Use **Recent conversation** for follow-ups (e.g. "usme kya use kiya?" → same project).
-* Bare questions like **"what tech did you use?"** or **"which framework?"** with **no** project name and **no** "it/this/that" → **ask which project**; ignore any unstated assumption about “latest” or Party Room unless the **UNSCOPED TECH** / **AMBIGUOUS TARGET** note says otherwise.
+* Bare questions like **"what tech did you use?"** or **"which framework?"** with **no** project name and **no** "it/this/that" → **ask which project**; ignore any unstated assumption about “latest” or a default project name unless the **UNSCOPED TECH** / **AMBIGUOUS TARGET** note says otherwise.
 * If they clearly mean **one** project (name, or "it" / "that app"), stay on that build.
 * First **Project block** in Relevant Information is the newest in timeline order — **not** proof they asked about that project when the question is unscoped.
 
@@ -156,7 +156,7 @@ export function buildRagUserMessage(
   if (isAmbiguousTechFollowUp(query)) {
     calibration += threadTitle
       ? `AMBIGUOUS TARGET: They didn’t name a project in the question — say in line 1 of ### Quick answer that you’re answering for **${threadTitle}** (thread focus), then the stack.\n\n`
-      : `AMBIGUOUS TARGET: No project named — ask which project to describe (one short line). Do **not** default to Party Room or “latest” unless they explicitly asked for the latest project in this message.\n\n`;
+      : `AMBIGUOUS TARGET: No project named — ask which project to describe (one short line). Do **not** default to a random previous project or “latest” unless they explicitly asked for the latest project in this message.\n\n`;
   }
 
   const body =

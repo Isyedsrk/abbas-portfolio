@@ -31,14 +31,16 @@ npm run embed
 
 **First time:** Downloads Xenova model (~80MB), takes 2-3 minutes.
 
-**Output:**
+**Output (order may match `embedProjects.js`):**
 ```
+✓ Inserted: Nazrin Essence (Perfume E-commerce Platform)
 ✓ Inserted: Learning with AR
 ✓ Inserted: Obliviate
-✓ Inserted: Fruit-Slicer
-✓ Inserted: Apna super bazaar
+✓ Inserted: Fruit Slicer
 ✓ Inserted: Healthease
-✓ Inserted: DAR
+✓ Inserted: DAR (Detection and Recognition System)
+✓ Inserted: Bigg Boss – App Room
+✓ Inserted: Party Room
 ✅ All projects embedded and stored successfully!
 ```
 

@@ -11,35 +11,35 @@ dotenv.config();
 
 const dbPath = path.join(__dirname, '../db/projects.db');
 
-// Project data
+// Project data — titles align with `projectDetails.js` / retrieve RAG
 const projects = [
   {
     id: 1,
+    title: 'Nazrin Essence (Perfume E-commerce Platform)',
+    description:
+      'Nazrin Essence is a full-stack perfume e-commerce web application: React 19, Vite, Tailwind, Node.js, Express, PostgreSQL, JWT, Socket.IO, Razorpay, and admin dashboard with real-time order updates.',
+    links: 'https://nazrin-essence.netlify.app/',
+  },
+  {
+    id: 2,
     title: 'Learning with AR',
     description:
       'Learning with AR enhances education by providing immersive, interactive experiences that make complex concepts easier to understand.',
     links: '',
   },
   {
-    id: 2,
+    id: 3,
     title: 'Obliviate',
     description:
       'Obliviate is a fast-paced 3D game where players control a ball moving forward, dodging obstacles in a run',
     links: 'https://github.com/Isyedsrk/OBLIVIATE',
   },
   {
-    id: 3,
-    title: 'Fruit-Slicer',
-    description:
-      'Fruit-Slicer is an exciting 2D game where players slice flying fruits with swift swipes, aiming for high scores in a fast-paced challenge.',
-    links: 'https://github.com/Isyedsrk/Fruit-Slicer',
-  },
-  {
     id: 4,
-    title: 'Apna super bazaar',
+    title: 'Fruit Slicer',
     description:
-      'Apna Super Bazaar is an e-commerce website offering a wide range of products, providing a convenient and seamless online shopping experience.',
-    links: 'https://github.com/Isyedsrk/E-Commerce-website',
+      'Fruit Slicer is an exciting 2D game where players slice flying fruits with swift swipes, aiming for high scores in a fast-paced challenge.',
+    links: 'https://github.com/Isyedsrk/Fruit-Slicer',
   },
   {
     id: 5,
@@ -50,7 +50,7 @@ const projects = [
   },
   {
     id: 6,
-    title: 'DAR',
+    title: 'DAR (Detection and Recognition System)',
     description:
       'DAR is a detection and recognition system app that accurately identifies and detects text, objects, and faces in real-time.',
     links: 'https://github.com/Isyedsrk/DAR-Detect-Recognize-',
@@ -67,7 +67,7 @@ const projects = [
     title: 'Party Room',
     description:
       'A real-time web application that allows users to watch videos together in sync. Features synchronized video playback, host-controlled play and pause, room creation and invitations, and a friend request system.',
-    links: '',
+    links: 'https://github.com/Isyedsrk/Party-Room',
   },
 ];
 
@@ -102,18 +102,13 @@ async function initializeDatabase() {
 
 async function generateEmbedding(text) {
   try {
-    // Use Xenova transformers for local embeddings
-    const extractor = await pipeline(
-      'feature-extraction',
-      'Xenova/all-MiniLM-L6-v2'
-    );
-    
+    const extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+
     const output = await extractor(text, {
       pooling: 'mean',
       normalize: true,
     });
-    
-    // Convert to array
+
     return Array.from(output.data);
   } catch (error) {
     console.error('Error generating embedding:', error);
@@ -138,7 +133,6 @@ async function embedProjects() {
     console.log('This may take a minute on first run (downloading model)...');
 
     for (const project of projects) {
-      // Create text for embedding (title + description)
       const textToEmbed = `${project.title}. ${project.description}`;
 
       console.log(`Processing: ${project.title}...`);
@@ -168,5 +162,4 @@ async function embedProjects() {
   }
 }
 
-// Run the script
 embedProjects();

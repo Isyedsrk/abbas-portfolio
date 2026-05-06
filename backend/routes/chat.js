@@ -47,6 +47,7 @@ import {
   userWantsLinkDemoOrGlimpse,
 } from '../utils/smartResponse.js';
 import { projectDetails } from '../data/projectDetails.js';
+import { PORTFOLIO_TIMELINE_NEWEST_FIRST } from '../data/portfolioTimelineOrder.js';
 import {
   generateWithHuggingFace,
   generateWithOpenAI,
@@ -356,7 +357,7 @@ router.post('/ask', async (req, res) => {
             );
         }
       }
-      if (!anchor) anchor = ordered[0] || 'Party Room';
+      if (!anchor) anchor = ordered[0] || PORTFOLIO_TIMELINE_NEWEST_FIRST[0] || null;
 
       const { older, anchor: anch, atEnd } = resolveNextOlderTitleFromAnchor(
         projectDetails,
@@ -530,11 +531,15 @@ router.post('/ask', async (req, res) => {
 
     const genericUnscopedTech = isGenericUnscopedTechQuestion(question);
 
+    /** "Latest / newest" questions must win over thread follow-up — otherwise Party Room can stay in front. */
+    const userAsksForLatest = isLatestProjectQuery(question);
+
     const threadFollowUp = Boolean(
       lastTitle &&
         isFollowUpQuestion(question) &&
         !portfolioWideCompare &&
-        !genericUnscopedTech
+        !genericUnscopedTech &&
+        !userAsksForLatest
     );
     if (threadFollowUp) {
       relevantProjects = await moveLastTitleToFront(
@@ -545,12 +550,13 @@ router.post('/ask', async (req, res) => {
       console.log(`[Follow-up] Prioritized active project from thread: "${lastTitle}"`);
     }
 
-    if (!threadFollowUp && isLatestProjectQuery(question)) {
-      const hasParty = relevantProjects.some((p) =>
-        /party\s*room/i.test(String(p.title || ''))
+    if (userAsksForLatest) {
+      const latestKey = PORTFOLIO_TIMELINE_NEWEST_FIRST[0];
+      let hasLatest = relevantProjects.some(
+        (p) => resolveProjectDetailsKey(p.title) === latestKey
       );
-      if (!hasParty) {
-        const row = await getProjectRowByTitleCi('Party Room');
+      if (!hasLatest && latestKey) {
+        const row = await getProjectRowByTitleCi(latestKey);
         if (row) {
           relevantProjects = [
             {
@@ -562,8 +568,22 @@ router.post('/ask', async (req, res) => {
             },
             ...relevantProjects,
           ].slice(0, MAX_CONTEXT_PROJECTS);
+          hasLatest = true;
           console.log(
-            '[Context] Injected Party Room for latest/most-recent style query'
+            `[Context] Injected "${latestKey}" for latest/most-recent style query`
+          );
+        }
+      }
+      if (hasLatest) {
+        const i = relevantProjects.findIndex(
+          (p) => resolveProjectDetailsKey(p.title) === latestKey
+        );
+        if (i > 0) {
+          const c = [...relevantProjects];
+          const [r] = c.splice(i, 1);
+          relevantProjects = [r, ...c].slice(0, MAX_CONTEXT_PROJECTS);
+          console.log(
+            `[Context] Pinned "${latestKey}" to RAG order for latest/most-recent style query`
           );
         }
       }
@@ -629,10 +649,17 @@ router.post('/ask', async (req, res) => {
       : '';
 
     const unscopedTechNote = genericUnscopedTech
-      ? 'UNSCOPED TECH QUESTION: The user did not name a project (not a follow-up scoped to one build). Do **not** assume Party Room or the first Project block. In ### Quick answer either ask which project to cover, or say briefly that stacks differ by project and ask which they want.\n\n---\n\n'
+      ? 'UNSCOPED TECH QUESTION: The user did not name a project (not a follow-up scoped to one build). Do **not** assume a default project (e.g. a previous "watch together" app) or the first Project block. In ### Quick answer either ask which project to cover, or say briefly that stacks differ by project and ask which they want.\n\n---\n\n'
       : '';
 
-    const formattedContext = `${timelineBlock}\n\n---\n\n${unscopedTechNote}${extraGroundingPrefix}${teamCompositionHint}${portfolioLinkHint}${ragBody}`;
+    const latestRequestPin = userAsksForLatest
+      ? `LATEST-PROJECT-REQUEST (non-negotiable for this turn):
+The user asked for Syed’s **latest / most recent / newest** project. The only correct name is **${PORTFOLIO_TIMELINE_NEWEST_FIRST[0]}** (matches PORTFOLIO TIMELINE “Latest (index 0)”). In ### Quick answer, name that project. Do not substitute **Party Room** or any other build as “the latest”.
+
+---\n\n`
+      : '';
+
+    const formattedContext = `${latestRequestPin}${timelineBlock}\n\n---\n\n${unscopedTechNote}${extraGroundingPrefix}${teamCompositionHint}${portfolioLinkHint}${ragBody}`;
 
     if (relevantProjects.length > 0) {
       relevantProjects.forEach((p) => {

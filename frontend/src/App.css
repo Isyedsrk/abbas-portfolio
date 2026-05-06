@@ -85,16 +85,18 @@ body.site-body {
   background-color: var(--site-surface) !important;
 }
 
-/* Project carousel strip — subtle depth on same grey family */
-.projects-carousel-section {
+/* Projects page — vertical list strip (matches site dark + cyan) */
+.projects-list-section {
   background: linear-gradient(
-    180deg,
+    165deg,
     var(--site-bg-soft) 0%,
-    var(--site-bg) 35%,
-    var(--site-surface) 50%,
-    var(--site-bg) 65%,
-    var(--site-bg-soft) 100%
+    var(--site-bg) 32%,
+    var(--site-surface) 55%,
+    var(--site-bg) 78%,
+    #0a0e12 100%
   ) !important;
+  border-top: 1px solid rgba(0, 212, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(0, 212, 255, 0.06);
 }
 
 /* —— About page: intro + panel sections —— */

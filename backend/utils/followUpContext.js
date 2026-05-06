@@ -30,7 +30,7 @@ export function isPortfolioWideComparisonQuestion(question) {
   if (!compares) return false;
 
   const namesProject =
-    /\b(dar\b|healthease|obliviate|party room|bigg boss|fruit.?slicer|apna super|learning with ar)\b/i.test(
+    /\b(dar\b|healthease|obliviate|party room|bigg boss|fruit.?slicer|nazrin|learning with ar)\b/i.test(
       q
     );
   if (namesProject) return false;

@@ -5,18 +5,16 @@ import { useState, useEffect } from 'react';
 import learningWithAR from './videos/learningWithAR.mp4';
 import obliviate from './videos/obliviate.mp4';
 import fruitSlicer from './videos/fruit-slicer.mp4';
-import apnaSuperBazaar from './videos/apna super bazaar.mp4';
 import healthease from './videos/healthease.mp4';
 import bbSR from './videos/BB_SR.mp4';
 
-// Define local video sources
+// Define local video sources (id matches Project.jsx)
 const localVideoMappings = {
   1: bbSR, // Biggboss Interactive Touchscreen System
   3: learningWithAR, // Learning with AR
   4: obliviate, // Obliviate
   5: fruitSlicer, // Fruit-Slicer
-  6: apnaSuperBazaar, // Apna super bazaar
-  7: healthease, // Healthease
+  6: healthease, // Healthease
 };
 
 const VideoPlayer = () => {
@@ -32,13 +30,13 @@ const VideoPlayer = () => {
       3: 'Learning with AR',
       4: 'Obliviate',
       5: 'Fruit-Slicer',
-      6: 'Apna super bazaar',
-      7: 'Healthease',
-      8: 'DAR',
+      6: 'Healthease',
+      7: 'DAR',
+      8: 'Nazrin Essence (Perfume E-commerce)',
     };
 
     if (!id || !localVideoMappings[id]) {
-      if (id === '2' || id === '8') {
+      if (id === '2' || id === '7' || id === '8') {
         setProjectTitle(projectTitles[id] || 'Project Video');
         return;
       }
@@ -52,7 +50,7 @@ const VideoPlayer = () => {
 
   const back = () => navigate('/Project');
 
-  if (id === '2' || id === '8') {
+  if (id === '2' || id === '7' || id === '8') {
     return (
       <section className="video-page">
         <div className="container-fluid px-3 px-lg-4 py-4">

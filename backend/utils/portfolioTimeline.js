@@ -334,7 +334,7 @@ export function findMentionedPortfolioTitlesInText(sliceText, orderedTitles) {
 
 /**
  * For "and before that?" follow-ups: anchor should be the project we *landed on* in the last reply.
- * When several titles appear (e.g. "latest Party Room … Bigg Boss"), choose the **oldest** on the
+ * When several titles appear (e.g. "latest Nazrin … Bigg Boss"), choose the **oldest** on the
  * recency list among them so we step back from the right place — never from stale lastProjectTitle alone.
  * @param {string} sliceText
  * @param {string[]} orderedTitles — newest first
@@ -380,7 +380,8 @@ export function buildPortfolioTimelineBlock(projectDetails) {
 
   const secondTitle = ordered[1] || '';
   const thirdTitle = ordered[2] || '';
-  const latestTitle = ordered[0] || 'Party Room';
+  const latestTitle =
+    ordered[0] || PORTFOLIO_TIMELINE_NEWEST_FIRST[0] || 'Nazrin Essence (Perfume E-commerce Platform)';
 
   return [
     'PORTFOLIO TIMELINE (authoritative — use for questions about year order, "latest", "most recent", "last/newest project", "second last", "before latest"):',
@@ -388,7 +389,7 @@ export function buildPortfolioTimelineBlock(projectDetails) {
     `Recency order (newest first, index 0 = latest): ${byYearLine}.`,
     `**Latest (index 0):** **${latestTitle}** — see developedIn in the list above.`,
     secondTitle
-      ? `**Second-most-recent (index 1):** **${secondTitle}** — use this for "second last project", "before Party Room", "penultimate", "2nd most recent" when counting from newest.`
+      ? `**Second-most-recent (index 1):** **${secondTitle}** — use this for "second last project", "one step before the latest", "penultimate", "2nd most recent" when counting from newest.`
       : '',
     thirdTitle
       ? `**Third-most-recent (index 2):** **${thirdTitle}** — for "third last" / "3rd most recent".`
@@ -399,8 +400,9 @@ export function buildPortfolioTimelineBlock(projectDetails) {
     'Do not claim you cannot determine ordering — the list above is definitive.',
     '',
     'PORTFOLIO COMPARISON (authoritative for *hardest / most challenging / toughest / best / proudest project* — these are whole-portfolio questions; **do not** answer using only whatever project was discussed last in chat unless the user names that project):',
+    '- **Nazrin Essence (Perfume E-commerce Platform):** Strong answer for *full-stack e-commerce* — customer storefront, admin, payments, real-time orders, 2026–Present.',
     '- **Bigg Boss – App Room:** Strong answer for *production / delivery difficulty* — real-time Unity client + React/Node/Socket.IO backend, TV production constraints, multi-layer interactive flows.',
-    '- **Party Room:** Strong answer for *solo product scope* — synchronized video, Firebase, WebSockets, host control, ongoing 2025–Present.',
+    '- **Party Room:** Strong answer for *synchronized watch-together / social video* — Firebase, WebSockets, host control, ongoing 2025–Present.',
     '- Other projects (e.g. Healthease, DAR, games, AR) have their own difficulty; tie-break using the angles above instead of defaulting to the last-mentioned project.',
   ]
     .filter(Boolean)

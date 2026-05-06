@@ -4,6 +4,7 @@
  * Drives: ordinal answers, “before that?” walks, PORTFOLIO TIMELINE block, and RAG chunk order.
  */
 export const PORTFOLIO_TIMELINE_NEWEST_FIRST = [
+  'Nazrin Essence (Perfume E-commerce Platform)',
   'Party Room',
   'Bigg Boss – App Room',
   'Learning with AR',
@@ -11,5 +12,4 @@ export const PORTFOLIO_TIMELINE_NEWEST_FIRST = [
   'Fruit Slicer',
   'DAR (Detection and Recognition System)',
   'Obliviate',
-  'Apna Super Bazar',
 ];

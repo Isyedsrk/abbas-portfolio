@@ -96,30 +96,6 @@ export const projectDetails = {
       'The game detects interactions with game objects and applies slicing logic using Unity’s 2D physics system. When a slice action is detected, the object is split, effects are triggered, and the score is updated.'
   },
 
-  'Apna Super Bazar': {
-    technologies: [
-      'HTML',
-      'CSS',
-      'JavaScript'
-    ],
-    features: [
-      'Product listing',
-      'Basic cart functionality',
-      'Responsive UI'
-    ],
-    type: 'E-commerce Website',
-    category: 'Web Development',
-    developedIn: '2020',
-    projectNature: 'Diploma Mini Project (3rd Year)',
-    teamSize: 3,
-    isIndividual: false,
-    teamLead: null,
-    additionalInfo:
-      'A frontend-based e-commerce mini project developed during diploma studies. This was a team project with 3 members.',
-    howItWorks:
-      'The website displays products using HTML and CSS. JavaScript is used to manage user interactions such as adding products to the cart and updating quantities dynamically.'
-  },
-
   'Healthease': {
     technologies: [
       'Java',
@@ -200,6 +176,46 @@ export const projectDetails = {
       'A real-time web application that allows users to watch videos together in sync. This was an individual project developed by Syed Abbas.',
     howItWorks:
       'A host creates a room and shares an invite. Playback actions from the host are sent to the server using Socket.IO and broadcast to all participants, ensuring synchronized video playback for everyone.'
+  },
+
+  'Nazrin Essence (Perfume E-commerce Platform)': {
+    technologies: [
+      'React 19',
+      'Tailwind CSS',
+      'Vite',
+      'Node.js',
+      'Express.js',
+      'PostgreSQL',
+      'JWT Authentication',
+      'Socket.IO',
+      'Razorpay',
+      'Cloudinary / Cloudflare R2',
+      'Multer',
+      'Resend'
+    ],
+    features: [
+      'User authentication (login/signup)',
+      'Product listing and search',
+      'Cart and wishlist system',
+      'Order placement and tracking',
+      'Online payment integration',
+      'Address management',
+      'Product reviews with images',
+      'Admin dashboard for full control',
+      'CSV import/export for products',
+      'Real-time order updates'
+    ],
+    type: 'Full-Stack E-commerce Web Application',
+    category: 'Web Development, Full Stack, SaaS-ready',
+    developedIn: '2026 – Present',
+    projectNature: 'Personal / Production-Level Project',
+    teamSize: 1,
+    isIndividual: true,
+    teamLead: null,
+    additionalInfo:
+      'A production-ready perfume e-commerce platform built as a solo project. It includes both a customer-facing storefront and a powerful admin dashboard with real-time capabilities and scalable architecture.',
+    howItWorks:
+      'The frontend (React) communicates with a backend API built using Node.js and Express, deployed on Render. The backend handles authentication, product management, orders, and payments, storing data in PostgreSQL. Razorpay is used for payments, Cloudinary/R2 for image storage, and Socket.IO enables real-time order updates. The admin dashboard allows full control over products, users, and orders.'
   }
 
 };

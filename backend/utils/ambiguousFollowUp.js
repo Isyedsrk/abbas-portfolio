@@ -1,5 +1,5 @@
 function namesAProject(low) {
-  return /\b(party\s*room|bigg\s*boss|dar\s*\(|healthease|obliviate|fruit\s*slicer|apna\s*super|learning\s*with\s*ar)\b/i.test(
+  return /\b(party\s*room|bigg\s*boss|dar\s*\(|healthease|obliviate|fruit\s*slicer|nazrin|learning\s*with\s*ar)\b/i.test(
     low
   );
 }
