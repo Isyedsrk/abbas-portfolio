@@ -1,0 +1,191 @@
+@import "@fontsource/orbitron/700.css";
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+
+.p2d {
+  color: var(--pf-text);
+}
+
+/* App.css colours every heading inside .app-root; keep the accent on section sub-headings. */
+.app-root .pf-h3 {
+  color: var(--pf-accent);
+}
+
+.p2d-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0.5rem 0;
+  background: rgba(8, 11, 16, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+}
+
+.p2d-nav__logo {
+  height: 42px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.p2d-hero__logo {
+  display: block;
+  height: clamp(72px, 12vw, 110px);
+  width: auto;
+  margin: 0 0 0.6rem;
+}
+
+.p2d-nav__list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+}
+
+.p2d-nav__list a {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--pf-muted);
+  text-decoration: none;
+}
+
+.p2d-nav__list a:hover,
+.p2d-nav__list a:focus-visible {
+  color: #fff;
+  background: rgba(34, 211, 238, 0.1);
+  outline: none;
+}
+
+.p2d-nav__list a:focus-visible {
+  box-shadow: 0 0 0 2px var(--pf-accent);
+}
+
+.p2d-hero {
+  padding: 3.5rem 0 2.5rem;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(14, 116, 144, 0.2), transparent 60%),
+    radial-gradient(ellipse at 10% 90%, rgba(76, 29, 149, 0.14), transparent 60%);
+}
+
+.p2d-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.p2d-hero__name {
+  font-family: var(--pf-font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  letter-spacing: 0.03em;
+  color: #f4fbff;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.p2d-hero__headline {
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--pf-accent);
+  margin: 0 0 1rem;
+}
+
+.p2d-hero__cta {
+  margin: 1.25rem 0 1rem;
+}
+
+.p2d-hero__3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.08rem;
+  padding: 0.72rem 1.2rem;
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.2);
+}
+
+.p2d-hero__summary,
+.p2d-text {
+  font-family: var(--pf-font-body);
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: #d5e3f0;
+  max-width: 46rem;
+}
+
+.p2d-hero__photo {
+  width: clamp(180px, 24vw, 300px);
+  height: clamp(180px, 24vw, 300px);
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid rgba(34, 211, 238, 0.7);
+  box-shadow: 0 0 50px rgba(34, 211, 238, 0.25);
+}
+
+.p2d-section {
+  padding: 3rem 0;
+  border-top: 1px solid rgba(125, 211, 252, 0.08);
+  scroll-margin-top: 56px;
+}
+
+.p2d-title {
+  font-family: var(--pf-font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: 0.06em;
+  color: #f4fbff;
+  margin: 0 0 0.4rem;
+}
+
+.p2d-lead {
+  font-family: var(--pf-font-body);
+  color: var(--pf-muted);
+  margin: 0 0 1.4rem;
+}
+
+.p2d-about {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.p2d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background: rgba(2, 4, 9, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.p2d-modal__panel {
+  width: min(920px, 100%);
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  padding: 1.4rem 1.5rem 1.6rem;
+  border-radius: 14px;
+  background: linear-gradient(170deg, #0c1522, #070b12);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 860px) {
+  .p2d-hero__grid,
+  .p2d-about {
+    grid-template-columns: 1fr;
+  }
+  .p2d-hero__photo {
+    order: -1;
+    justify-self: center;
+  }
+}

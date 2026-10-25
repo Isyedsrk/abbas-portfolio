@@ -1,0 +1,330 @@
+.ps-eyebrow {
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pf-accent);
+  margin: 0 0 0.2rem;
+}
+
+.ps-title {
+  font-family: var(--pf-font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  color: #f4fbff;
+  margin: 0;
+}
+
+.ps-sub {
+  font-family: var(--pf-font-ui);
+  font-weight: 600;
+  color: var(--pf-muted);
+  margin: 0.2rem 0 0;
+}
+
+.ps-about__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.ps-about__photo {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--pf-accent);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.3);
+  flex-shrink: 0;
+}
+
+.ps-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+/* Education */
+.ps-edu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ps-edu__item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ps-edu__year {
+  font-family: var(--pf-font-display);
+  font-size: 0.85rem;
+  color: var(--pf-accent);
+  min-width: 3.2rem;
+  padding-top: 0.15rem;
+}
+
+.ps-edu__title {
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--pf-text);
+  margin: 0;
+}
+
+.ps-edu__meta {
+  color: var(--pf-muted);
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.ps-edu--focus .ps-edu__item {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+/* Skills */
+.ps-skills {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) 1fr;
+  gap: 1.25rem;
+}
+
+.ps-skills__cats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ps-skills__cat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--pf-muted);
+  cursor: pointer;
+}
+
+.ps-skills__cat:hover {
+  color: var(--pf-text);
+}
+
+.ps-skills__cat--active {
+  color: #f0fdf4;
+  border-color: rgba(74, 222, 128, 0.55);
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.ps-skills__cat:focus-visible,
+.ps-tech__head:focus-visible,
+.ps-linkchip:focus-visible {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 2px;
+}
+
+.ps-skills__count {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.ps-skills__title {
+  font-family: var(--pf-font-display);
+  font-size: 1.15rem;
+  color: #f4fbff;
+  margin: 0 0 0.2rem;
+}
+
+.ps-skills__grid {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.55rem;
+  align-items: start;
+}
+
+.ps-tech {
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(20, 34, 30, 0.6), rgba(9, 14, 22, 0.8));
+}
+
+.ps-tech--open {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.ps-tech__head {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--pf-text);
+  cursor: pointer;
+}
+
+.ps-tech__body {
+  padding: 0 0.85rem 0.75rem;
+  font-size: 0.9rem;
+  color: #d5e3f0;
+}
+
+.ps-tech__body p {
+  margin: 0 0 0.4rem;
+}
+
+.ps-tech__tag {
+  color: #36d9e8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ps-tech__related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+
+.ps-linkchip {
+  cursor: pointer;
+}
+
+.ps-linkchip:hover {
+  border-color: var(--pf-accent);
+  color: #fff;
+}
+
+/* Experience timeline */
+.ps-timeline__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+  border-left: 2px solid rgba(167, 139, 250, 0.45);
+}
+
+.ps-mission {
+  position: relative;
+  padding: 0 0 1.4rem 0.6rem;
+}
+
+.ps-mission__dot {
+  position: absolute;
+  left: calc(-1.4rem - 7px);
+  top: 0.35rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.8);
+}
+
+.ps-mission__role {
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--pf-text);
+  margin: 0.15rem 0 0;
+}
+
+.ps-mission__org {
+  color: var(--pf-muted);
+  margin: 0 0 0.4rem;
+}
+
+.ps-mission--focus {
+  background: rgba(167, 139, 250, 0.08);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem 1rem;
+  margin-bottom: 1rem;
+  outline: 1px solid rgba(167, 139, 250, 0.45);
+}
+
+.ps-mission--focus .ps-mission__dot {
+  left: calc(-1.4rem - 7px - 0.3rem);
+  top: 1rem;
+}
+
+/* Contact */
+.ps-channels {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.ps-channel {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ps-channel--focus {
+  border-color: #f87171;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.18);
+}
+
+.ps-channel__icon {
+  font-size: 1.3rem;
+  color: var(--pf-accent);
+  flex-shrink: 0;
+}
+
+.ps-channel__label {
+  display: block;
+  font-family: var(--pf-font-ui);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pf-muted);
+}
+
+.ps-channel a {
+  color: var(--pf-text);
+  word-break: break-all;
+}
+
+.ps-channel a:hover {
+  color: var(--pf-accent);
+}
+
+@media (max-width: 720px) {
+  .ps-skills {
+    grid-template-columns: 1fr;
+  }
+  .ps-skills__cats {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
