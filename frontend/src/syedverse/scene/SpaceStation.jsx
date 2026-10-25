@@ -35,13 +35,17 @@ function Planet() {
   );
 }
 
-function Backdrop({ quality, reduce }) {
+function Backdrop({ quality, reduce, hub }) {
   return (
     <>
       <color attach="background" args={[PALETTE.bg]} />
-      <fog attach="fog" args={[PALETTE.bg, 36, 150]} />
-      <Stars radius={180} depth={60} count={quality === "high" ? 2800 : 1200} factor={3.2} saturation={0} fade speed={reduce ? 0 : 0.25} />
-      <Planet />
+      {hub ? null : <fog attach="fog" args={[PALETTE.bg, 36, 150]} />}
+      {hub ? null : (
+        <>
+          <Stars radius={180} depth={60} count={quality === "high" ? 2800 : 1200} factor={3.2} saturation={0} fade speed={reduce ? 0 : 0.25} />
+          <Planet />
+        </>
+      )}
     </>
   );
 }
@@ -77,7 +81,7 @@ export default function SpaceStation({ onReady }) {
 
   return (
     <>
-      <Backdrop quality={quality} reduce={reduce} />
+      <Backdrop quality={quality} reduce={reduce} hub={world === "hub"} />
       <ambientLight intensity={0.55} color={PALETTE.muted} />
       <hemisphereLight args={[PALETTE.steel, PALETTE.bg, 0.38]} />
       <directionalLight position={[12, 22, 14]} intensity={1.15} color={PALETTE.text} />

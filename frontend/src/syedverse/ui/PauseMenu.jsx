@@ -92,9 +92,11 @@ export default function PauseMenu() {
             <button type="button" className="sv-menu__item" onClick={() => setView("controls")}>
               Controls
             </button>
-            <button type="button" className="sv-menu__item" onClick={exitExplore}>
-              Return to 2D Portfolio
-            </button>
+            {world === "hub" ? (
+              <button type="button" className="sv-menu__item" onClick={exitExplore}>
+                Return to 2D Portfolio
+              </button>
+            ) : null}
           </nav>
         ) : null}
         {view === "settings" ? <Settings /> : null}

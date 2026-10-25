@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { HUB_PIVOT, HUB_VIEW } from "../layouts";
 
 /**
  * Centralised camera flights. Exactly one component per canvas (CameraTransitionController)
@@ -58,6 +59,52 @@ export function resetHubOrbit({ instant = false } = {}) {
     hubOrbit.polar = 0;
     hubOrbit.zoom = 1;
   }
+}
+
+const lookAt = new THREE.Vector3();
+/** Same FOV as the Canvas default so the first Hub load and every return match. */
+const HUB_FOV = 52;
+
+export function setHubViewportAspect() {
+  /* Viewport aspect no longer drives Hub FOV; kept so existing callers stay valid. */
+}
+
+function applyHubFov(camera) {
+  if (Math.abs(camera.fov - HUB_FOV) > 0.01) {
+    camera.fov = HUB_FOV;
+    camera.updateProjectionMatrix();
+  }
+}
+
+/** Canonical Hub overview. Azimuth 0 is the rear view. */
+export function applyHubOrbit(camera, azimuth = 0, polar = 0, zoom = 1) {
+  const pivotZ = HUB_PIVOT[1];
+  const radius = (HUB_VIEW.pos[2] - pivotZ) * zoom;
+  const reach = pivotZ - HUB_VIEW.look[2];
+  const face = Math.PI + azimuth;
+  camera.position.set(
+    HUB_PIVOT[0] + Math.sin(azimuth) * radius,
+    HUB_VIEW.pos[1] + polar - (1 - zoom) * 0.35,
+    pivotZ + Math.cos(azimuth) * radius
+  );
+  lookAt.set(HUB_PIVOT[0] + Math.sin(face) * reach, HUB_VIEW.look[1] + polar * 0.35, pivotZ + Math.cos(face) * reach);
+  camera.lookAt(lookAt);
+  applyHubFov(camera);
+}
+
+/**
+ * Drop department / inspection camera state and put the Hub camera on the default overview.
+ * Shared by every exit path so return-to-hub cannot keep a close-up pose or department FOV.
+ */
+export function restoreHubCamera(camera) {
+  cancelFlight(stationRig);
+  stationRig.settled = null;
+  resetHubOrbit({ instant: true });
+  resetGalleryOrbit({ instant: true });
+  if (!camera) return;
+  if (typeof camera.clearViewOffset === "function" && camera.view) camera.clearViewOffset();
+  applyHubOrbit(camera, 0, 0, 1);
+  camera.updateProjectionMatrix();
 }
 
 /** Projects gallery: orbit the central podium. Separate from hubOrbit so Home never inherits it. */
@@ -125,6 +172,7 @@ export function flyTo(rig, { position, lookAt, yaw, pitch, duration, pivot = nul
 export function cancelFlight(rig) {
   rig.active = false;
   rig.onArrive = null;
+  rig.settled = null;
 }
 
 function lerpPosition(rig, k, out) {

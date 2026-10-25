@@ -42,6 +42,8 @@ let state = {
   spawn: null,
   spawnNonce: 0,
   transitioning: false,
+  /** True while fading back to the Hub so the overview pose is applied, not the department close-up. */
+  hubRestore: false,
   /** Open detail panel. `panel.dock` marks a side panel that keeps the 3D view interactive. */
   panel: null,
   /** Hotspot the camera is at (or flying to) in the current department. */

@@ -3,9 +3,9 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getState, hasModalPanel, isGameplayActive, setState, useStore } from "../store";
 import { input } from "../input";
-import { HUB_ORBIT_LIMIT, HUB_PIVOT, HUB_VIEW, getLayout } from "../layouts";
+import { HUB_ORBIT_LIMIT, getLayout } from "../layouts";
 import { resolveCollisions } from "../collision";
-import { cancelFlight, flyTo, galleryOrbit, hubOrbit, resetGalleryOrbit, resetHubOrbit, stationRig } from "../camera/cameraRig";
+import { applyHubOrbit, cancelFlight, flyTo, galleryOrbit, hubOrbit, resetGalleryOrbit, resetHubOrbit, restoreHubCamera, setHubViewportAspect, stationRig } from "../camera/cameraRig";
 
 const WALK_SPEED = 4.2;
 const BOOST = 1.8;
@@ -18,10 +18,6 @@ const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
 const wish = new THREE.Vector3();
 
-// Hub: the camera orbits the character at the centre of the portal arc. Looking slightly down keeps
-// the portals in the upper half, clear of the welcome card.
-const PORTRAIT = { pos: [0, 3.1, 9.0], look: [0, 1.6, -3] };
-const HALF_ARC = (40 * Math.PI) / 180;
 const EXPLORE_FOV = 62;
 const FOV_RANGE = [36, 66];
 const ZOOM_RANGE = [0.6, 1.25];
@@ -33,32 +29,6 @@ const GALLERY_RADIUS = 5.5;
 const DRAG_THRESHOLD = 6;
 
 const lookAt = new THREE.Vector3();
-
-function frameFov(camera) {
-  const fit = (2 * Math.atan(Math.tan(HALF_ARC) / camera.aspect) * 180) / Math.PI;
-  const fov = Math.round(Math.min(74, Math.max(44, fit)));
-  if (camera.fov !== fov) {
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
-  }
-}
-
-/** Swing the hub camera around the character. Azimuth 0 is the rear view; zoom scales the distance. */
-function applyHubOrbit(camera, azimuth, polar, zoom) {
-  const base = camera.aspect < 1 ? PORTRAIT : HUB_VIEW;
-  const pivotZ = HUB_PIVOT[1];
-  const radius = (base.pos[2] - pivotZ) * zoom;
-  const reach = pivotZ - base.look[2];
-  const face = Math.PI + azimuth;
-  camera.position.set(
-    HUB_PIVOT[0] + Math.sin(azimuth) * radius,
-    base.pos[1] + polar - (1 - zoom) * 0.35,
-    pivotZ + Math.cos(azimuth) * radius
-  );
-  lookAt.set(HUB_PIVOT[0] + Math.sin(face) * reach, base.look[1] + polar * 0.35, pivotZ + Math.cos(face) * reach);
-  camera.lookAt(lookAt);
-  frameFov(camera);
-}
 
 function damp(current, target, lambda, dt) {
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -106,10 +76,11 @@ export default function FreeFlyCamera() {
   // Place the camera whenever a new spawn is issued (initial load, portal, return to hub, mode switch).
   useEffect(() => {
     velocity.current.set(0, 0, 0);
+    const aspect = size.width / Math.max(1, size.height);
+    setHubViewportAspect(aspect);
     if (world === "hub" || mode === "guided") {
-      if (stationRig.active) return;
-      resetHubOrbit({ instant: true });
-      applyHubOrbit(camera, 0, 0, 1);
+      restoreHubCamera(camera, aspect);
+      fovTarget.current = camera.fov;
       return;
     }
     cancelFlight(stationRig);
@@ -137,8 +108,12 @@ export default function FreeFlyCamera() {
 
   // Re-frame the hub when the viewport changes shape.
   useEffect(() => {
+    const aspect = size.width / Math.max(1, size.height);
+    setHubViewportAspect(aspect);
     const s = getState();
-    if (s.world === "hub" && !stationRig.active) applyHubOrbit(camera, hubOrbit.azimuth, hubOrbit.polar, hubOrbit.zoom);
+    if (s.world === "hub" && !stationRig.active) {
+      applyHubOrbit(camera, hubOrbit.azimuth, hubOrbit.polar, hubOrbit.zoom, aspect);
+    }
   }, [camera, size.width, size.height]);
 
   // Drag to orbit (hub) or look around (departments); wheel to zoom. No pointer lock.
@@ -255,12 +230,15 @@ export default function FreeFlyCamera() {
     }
 
     if (s.world === "hub" || s.mode === "guided") {
-      // Hold the pose a portal flight ended on while the fade covers the world change.
-      if (s.world !== "hub" || s.transitioning || s.cameraBusy) return;
+      // Hold the portal close-up while fading INTO a department. When fading back to the Hub,
+      // hubRestore forces the overview so the department inspect pose cannot linger.
+      if (s.world !== "hub") return;
+      if (stationRig.active) return;
+      if ((s.transitioning || s.cameraBusy) && !s.hubRestore) return;
       hubOrbit.azimuth = snap ? hubOrbit.azimuthTarget : damp(hubOrbit.azimuth, hubOrbit.azimuthTarget, 8, dt);
       hubOrbit.polar = snap ? hubOrbit.polarTarget : damp(hubOrbit.polar, hubOrbit.polarTarget, 8, dt);
       hubOrbit.zoom = snap ? hubOrbit.zoomTarget : damp(hubOrbit.zoom, hubOrbit.zoomTarget, 7, dt);
-      applyHubOrbit(camera, hubOrbit.azimuth, hubOrbit.polar, hubOrbit.zoom);
+      applyHubOrbit(camera, hubOrbit.azimuth, hubOrbit.polar, hubOrbit.zoom, size.width / Math.max(1, size.height));
       return;
     }
 

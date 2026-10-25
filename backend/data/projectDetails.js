@@ -120,6 +120,37 @@ export const projectDetails = {
       'Users enter their details and select healthcare services within the app. The data is stored locally using SQLite, allowing efficient data management and offline access.'
   },
 
+  'Tactile Maintenance': {
+    technologies: [
+      'Unity',
+      'C#',
+      'WebGL',
+      'React',
+      'OpenAI API'
+    ],
+    features: [
+      'Chiller and boiler machine tools',
+      'Exploded view',
+      'X-ray view',
+      'Component names and uses',
+      'Guided maintenance procedures',
+      'Unity animations',
+      'React AI chatbot (OpenAI API, PDF-extracted knowledge)',
+      'Voice input for questions'
+    ],
+    type: 'Interactive 3D Web Application',
+    category: '3D, Training, AI',
+    developedIn: null,
+    projectNature: 'Office / Production Project',
+    teamSize: null,
+    isIndividual: null,
+    teamLead: null,
+    additionalInfo:
+      'A browser-based 3D maintenance workshop with chiller and boiler machines. Visitors inspect exploded and X-ray views, read component names and uses, follow procedures, and ask Skillbot — a React chatbot that uses the OpenAI API with PDF-extracted manuals. Live at https://skill3d.netlify.app/.',
+    howItWorks:
+      'The workshop loads a Unity WebGL model of the selected machine (chiller or boiler). Visitors can switch exploded and X-ray views, inspect named parts, and follow on-screen procedures. Skillbot is a React chat panel that sends questions to the OpenAI API with context extracted from PDF manuals, so answers stay tied to the machine documentation.'
+  },
+
   'Bigg Boss – App Room': {
     technologies: [
       'Unity',

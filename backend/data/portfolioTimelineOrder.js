@@ -6,6 +6,7 @@
 export const PORTFOLIO_TIMELINE_NEWEST_FIRST = [
   'Nazrin Essence (Perfume E-commerce Platform)',
   'Party Room',
+  'Tactile Maintenance',
   'Bigg Boss – App Room',
   'Learning with AR',
   'Healthease',

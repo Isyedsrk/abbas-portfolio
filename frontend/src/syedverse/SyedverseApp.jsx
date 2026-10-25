@@ -70,6 +70,7 @@ export default function SyedverseApp() {
       activeHotspot: null,
       viewDepth: 0,
       cameraBusy: false,
+      hubRestore: false,
     });
     document.body.classList.add("sv-body");
     return () => {
@@ -120,7 +121,10 @@ export default function SyedverseApp() {
   else if (sceneReady) status = { kind: "ready" };
   else {
     const ratio = assets.total ? assets.loaded / assets.total : 0;
-    status = { kind: "loading", progress: chunkLoading ? 15 : Math.min(95, 35 + Math.round(ratio * 60)) };
+    status = {
+      kind: "loading",
+      progress: chunkLoading ? 0 : Math.min(99, Math.round(ratio * 100)),
+    };
   }
 
   const has3D = webgl && !error;
@@ -138,20 +142,34 @@ export default function SyedverseApp() {
 
       <main className="sv-main">
         {!sceneReady ? (
-          <p className="sv-boot-inline" role="status">
-            {status.kind === "unavailable"
-              ? "3D isn’t available in this browser."
-              : status.kind === "error" ? (
-              <>
-                The station couldn&apos;t load.{" "}
-                <button type="button" className="sv-btn sv-btn--small" onClick={retry}>
-                  Retry
-                </button>
-              </>
-            ) : (
-              `Preparing the station… ${status.progress ?? 0}%`
-            )}
-          </p>
+          status.kind === "loading" ? (
+            <div className="sv-prep">
+              <p className="sv-prep__label">Preparing station</p>
+              <div
+                className="sv-prep__bar"
+                role="progressbar"
+                aria-label="Preparing station"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={status.progress ?? 0}
+              >
+                <span className="sv-prep__fill" />
+              </div>
+            </div>
+          ) : (
+            <p className="sv-boot-inline" role="status">
+              {status.kind === "unavailable" ? (
+                "3D isn’t available in this browser."
+              ) : (
+                <>
+                  The station couldn&apos;t load.{" "}
+                  <button type="button" className="sv-btn sv-btn--small" onClick={retry}>
+                    Retry
+                  </button>
+                </>
+              )}
+            </p>
+          )
         ) : null}
         <DepartmentPanel />
       </main>

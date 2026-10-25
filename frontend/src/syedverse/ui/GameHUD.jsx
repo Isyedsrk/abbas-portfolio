@@ -1,5 +1,5 @@
-import { getDepartment } from "../layouts";
-import { exitExplore, goBackView, goHome, setPaused, triggerFocused } from "../actions";
+import { DEPARTMENTS, PORTAL_COLORS, getDepartment } from "../layouts";
+import { enterPortal, exitExplore, goBackView, goHome, setPaused, triggerFocused } from "../actions";
 import { isGameplayActive, updateSettings, useStore } from "../store";
 import BrandLogo from "../../components/BrandLogo";
 
@@ -36,6 +36,7 @@ export function ControlsList({ compact = false }) {
 export default function GameHUD() {
   const world = useStore((s) => s.world);
   const focused = useStore((s) => s.focused);
+  const hoveredPortal = useStore((s) => s.hoveredPortal);
   const locked = useStore((s) => s.pointerLocked);
   const showControls = useStore((s) => s.settings.showControls);
   const isTouch = useStore((s) => s.isTouch);
@@ -46,6 +47,7 @@ export default function GameHUD() {
   const inDepartment = world !== "hub";
   const dept = getDepartment(world);
   const locColor = dept?.color ?? "#22d3ee";
+  const prompt = world !== "hub" && focused && active ? focused : null;
 
   return (
     <div className="sv-hud" aria-label="3D exploration controls">
@@ -61,9 +63,11 @@ export default function GameHUD() {
           </span>
         </div>
         <div className="sv-hud__buttons sv-hud__buttons--left">
-          <button type="button" className="sv-btn sv-btn--small sv-btn--danger" onClick={exitExplore}>
-            Return to 2D Portfolio
-          </button>
+          {!inDepartment ? (
+            <button type="button" className="sv-btn sv-btn--small sv-btn--danger" onClick={exitExplore}>
+              Return to 2D Portfolio
+            </button>
+          ) : null}
           {inDepartment ? (
             <button type="button" className="sv-btn sv-btn--small" onClick={goHome}>
               Hub
@@ -98,16 +102,32 @@ export default function GameHUD() {
       ) : null}
 
       <div className="sv-hud__bc">
-        {focused && active ? (
-          <button type="button" className="sv-prompt" style={{ "--c": focused.color ?? "#22d3ee" }} onClick={triggerFocused}>
+        {world === "hub" && !cameraBusy ? (
+          <div className="sv-portal-key">
+            <p className="sv-hint">Hover a ring or pick a department</p>
+            <nav className="sv-portal-key__list" aria-label="Department portals">
+              {DEPARTMENTS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className={`sv-portal-key__item${hoveredPortal === d.id ? " is-on" : ""}`}
+                  style={{ "--c": PORTAL_COLORS[d.id] }}
+                  onClick={() => enterPortal(d.id)}
+                >
+                  <span className="sv-portal-key__dot" aria-hidden />
+                  {d.portalLabel}
+                </button>
+              ))}
+            </nav>
+          </div>
+        ) : prompt ? (
+          <button type="button" className="sv-prompt" style={{ "--c": prompt.color ?? "#22d3ee" }} onClick={triggerFocused}>
             <kbd>{isTouch ? "Tap" : "Click"}</kbd>
             <span>
-              <small>{focused.verb}</small>
-              {focused.label}
+              <small>{prompt.verb}</small>
+              {prompt.label}
             </span>
           </button>
-        ) : world === "hub" && !cameraBusy ? (
-          <p className="sv-hint">Select a portal to explore</p>
         ) : active && !locked && !isTouch ? (
           <p className="sv-hint">Click a cyan marker to inspect · drag to look</p>
         ) : null}

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { PALETTE, deckTexture, geo, hubFloorGlowTexture, mat } from "./assets";
 import Portal from "./Portal";
 import DeveloperCharacter from "./DeveloperCharacter";
+import HubCity from "./HubCity";
 import { SydevMark } from "./props";
 import { HUB_PIVOT, HUB_RADIUS, hubPortals } from "../layouts";
 import { enterPortal, openSection } from "../actions";
@@ -14,7 +15,6 @@ const HUB_PODIUM_R = 1.25;
 const HUB_PODIUM_H = 0.18;
 
 const WALL_LOW = 1.55;
-const WALL_HIGH = 6.6;
 const CEILING = 9.6;
 const PILLARS = 8;
 
@@ -37,13 +37,26 @@ function HubShell() {
     () => new THREE.MeshStandardMaterial({ color: PALETTE.surface2, metalness: 0.55, roughness: 0.52, side: THREE.BackSide }),
     []
   );
+  const windowMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: "#081018",
+        transparent: true,
+        opacity: 0.07,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      }),
+    []
+  );
   useEffect(
     () => () => {
       floorMat.map?.dispose();
       floorMat.dispose();
       wallMat.dispose();
+      windowMat.dispose();
     },
-    [floorMat, wallMat]
+    [floorMat, wallMat, windowMat]
   );
 
   const pillars = useMemo(
@@ -62,16 +75,16 @@ function HubShell() {
       <mesh material={wallMat} position={[0, WALL_LOW / 2, 0]}>
         <cylinderGeometry args={[HUB_RADIUS, HUB_RADIUS, WALL_LOW, 64, 1, true]} />
       </mesh>
-      <mesh material={wallMat} position={[0, (WALL_HIGH + CEILING) / 2, 0]}>
-        <cylinderGeometry args={[HUB_RADIUS, HUB_RADIUS, CEILING - WALL_HIGH, 64, 1, true]} />
-      </mesh>
-      <mesh material={mat.glass()} position={[0, (WALL_LOW + WALL_HIGH) / 2, 0]}>
-        <cylinderGeometry args={[HUB_RADIUS + 0.15, HUB_RADIUS + 0.15, WALL_HIGH - WALL_LOW, 64, 1, true]} />
+      <mesh material={windowMat} position={[0, (WALL_LOW + CEILING) / 2, 0]}>
+        <cylinderGeometry args={[HUB_RADIUS + 0.15, HUB_RADIUS + 0.15, CEILING - WALL_LOW, 64, 1, true]} />
       </mesh>
 
       {pillars.map((p) => (
         <mesh key={p.a} geometry={geo.box()} material={mat.hull()} position={[p.x, CEILING / 2, p.z]} rotation={[0, p.a, 0]} scale={[0.42, CEILING, 0.42]} />
       ))}
+
+      <mesh geometry={geo.ring(HUB_RADIUS, 0.045)} material={mat.trim()} position={[0, WALL_LOW + 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh geometry={geo.ring(HUB_RADIUS, 0.045)} material={mat.trim()} position={[0, CEILING - 0.06, 0]} rotation={[Math.PI / 2, 0, 0]} />
 
       <mesh material={mat.hullDark()} position={[0, CEILING, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <ringGeometry args={[5.5, HUB_RADIUS + 0.4, 64, 1]} />
@@ -115,6 +128,9 @@ export default function CentralHub() {
 
   return (
     <group>
+      <Suspense fallback={null}>
+        <HubCity />
+      </Suspense>
       <HubShell />
       <HubPodium />
       <HubCharacter />

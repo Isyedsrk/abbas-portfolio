@@ -98,15 +98,9 @@ export default function Portfolio2D() {
         <div className="container col-xxl-10 px-3">
           <div className="p2d-hero__grid">
             <div>
-              <BrandLogo className="p2d-hero__logo" />
               <h1 className="p2d-hero__name">{profile.name}</h1>
               <p className="p2d-hero__headline">{profile.headline}</p>
               <p className="p2d-hero__summary">{profile.summary}</p>
-              <div className="p2d-hero__cta">
-                <Link to="/explore" className="pf-btn pf-btn--primary p2d-hero__3d" onClick={remember2DScroll}>
-                  <FaCube aria-hidden /> Explore 3D World
-                </Link>
-              </div>
               <div className="ps-links">
                 <a className="pf-btn" href={profile.cv.url} download={profile.cv.downloadName}>
                   <FaDownload aria-hidden /> Download CV

@@ -2,7 +2,6 @@ import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { geo, mat } from "./assets";
 import { HUB_ORBIT_LIMIT } from "../layouts";
 import { useStore } from "../store";
 import SafeBoundary from "../SafeBoundary";
@@ -24,32 +23,38 @@ function restArms(scene) {
   scene.userData.armsRested = true;
 }
 
+function resetSuitTransform(scene) {
+  scene.position.set(0, 0, 0);
+  scene.rotation.set(0, 0, 0);
+  scene.quaternion.identity();
+  scene.scale.set(1, 1, 1);
+  scene.updateMatrix();
+}
+
+/**
+ * Fit is cached on the shared GLTF. Measuring again after a remount would include the
+ * last primitive scale and shrink the man each time the Hub is re-entered.
+ */
 function fitSuit(scene) {
+  if (scene.userData.suitFit) return scene.userData.suitFit;
+  resetSuitTransform(scene);
   restArms(scene);
   scene.updateWorldMatrix(true, true);
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
   const scale = SUIT_HEIGHT / (size.y || 1);
   const center = box.getCenter(new THREE.Vector3());
-  return {
+  scene.userData.suitFit = {
     scale,
     position: [-center.x * scale, -box.min.y * scale, -center.z * scale],
   };
+  return scene.userData.suitFit;
 }
 
 function SuitModel() {
   const { scene } = useGLTF(SUIT_URL);
   const fit = useMemo(() => fitSuit(scene), [scene]);
   return <primitive object={scene} scale={fit.scale} position={fit.position} />;
-}
-
-function CharacterFallback() {
-  return (
-    <group position={[0, 0.9, 0]}>
-      <mesh geometry={geo.sphere()} material={mat.hull()} position={[0, 0.62, 0]} scale={[0.18, 0.2, 0.18]} />
-      <mesh geometry={geo.cylinder()} material={mat.hullDark()} position={[0, 0.05, 0]} scale={[0.28, 0.85, 0.16]} />
-    </group>
-  );
 }
 
 function rememberRest(bone) {
@@ -72,7 +77,7 @@ function yawAwayFromCamera(camera, object, previous) {
 }
 
 /**
- * Single suited developer. Only one instance should be mounted at a time (the GLTF scene is shared).
+ * Single suited developer. The GLTF scene is shared, so only one instance may mount at a time.
  *
  * `followCamera`:
  *   "hub"    — small yaw around a rest pose (portal arc).
@@ -153,8 +158,8 @@ export default function DeveloperCharacter({
 
   return (
     <group ref={bindRoot} position={position} scale={scale}>
-      <Suspense fallback={<CharacterFallback />}>
-        <SafeBoundary fallback={<CharacterFallback />}>
+      <Suspense fallback={null}>
+        <SafeBoundary fallback={null}>
           <SuitModel />
         </SafeBoundary>
       </Suspense>

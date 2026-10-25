@@ -403,6 +403,7 @@ export function buildPortfolioTimelineBlock(projectDetails) {
     '- **Nazrin Essence (Perfume E-commerce Platform):** Strong answer for *full-stack e-commerce* — customer storefront, admin, payments, real-time orders, 2026–Present.',
     '- **Bigg Boss – App Room:** Strong answer for *production / delivery difficulty* — real-time Unity client + React/Node/Socket.IO backend, TV production constraints, multi-layer interactive flows.',
     '- **Party Room:** Strong answer for *synchronized watch-together / social video* — Firebase, WebSockets, host control, ongoing 2025–Present.',
+    '- **Tactile Maintenance:** Strong answer for *interactive 3D / Unity WebGL + AI* — chiller and boiler workshop, exploded/X-ray views, React Skillbot using the OpenAI API with PDF-extracted manuals. Live: https://skill3d.netlify.app/.',
     '- Other projects (e.g. Healthease, DAR, games, AR) have their own difficulty; tie-break using the angles above instead of defaulting to the last-mentioned project.',
   ]
     .filter(Boolean)

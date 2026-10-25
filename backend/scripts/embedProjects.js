@@ -56,6 +56,13 @@ const projects = [
     links: 'https://github.com/Isyedsrk/DAR-Detect-Recognize-',
   },
   {
+    id: 9,
+    title: 'Tactile Maintenance',
+    description:
+      'A browser-based 3D maintenance workshop with chiller and boiler machines, exploded and X-ray views, named components, Unity animations, and a React AI chatbot (Skillbot) using the OpenAI API with PDF-extracted manuals. Live at https://skill3d.netlify.app/.',
+    links: 'https://skill3d.netlify.app/',
+  },
+  {
     id: 7,
     title: 'Bigg Boss – App Room',
     description:

@@ -14,6 +14,7 @@ import healtheaseImg from "../components/img/iconhe.png";
 import darImg from "../components/img/dar.png";
 import biggbossImg from "../components/img/bb.jpg";
 import partyRoomImg from "../components/img/party.png";
+import skill3dImg from "../components/img/skill3d.png";
 import profilePhoto from "../components/img/dp.jpg";
 
 import learningWithArVideo from "../components/videos/learningWithAR.mp4";
@@ -304,8 +305,47 @@ export const projects = [
       "Production system built for a TV show. Source code is not public; a recorded demo is shown instead.",
   },
   {
-    id: 9,
+    id: 11,
     order: 5,
+    title: "Tactile Maintenance",
+    subtitle: "Interactive 3D workshop — chiller and boiler",
+    role: "Unity · React · AI",
+    type: "office",
+    nature: "Office / production project",
+    isLive: true,
+    year: null,
+    team: null,
+    description:
+      "A browser-based 3D maintenance workshop with chiller and boiler machines, exploded and X-ray views, named components and their uses, Unity animations, and a React AI chatbot that answers from PDF-extracted manuals via the OpenAI API.",
+    techs: ["Unity", "C#", "WebGL", "React", "OpenAI API"],
+    contribution: [
+      "Built the interactive 3D workshop with two machines — chiller and boiler.",
+      "Added exploded and X-ray views, component names, and what each part is used for.",
+      "Implemented Unity animations for machine views and procedures.",
+      "Added a React AI chatbot (Skillbot) using the OpenAI API, grounded in PDF-extracted documentation.",
+    ],
+    features: [
+      "Chiller and boiler machine tools",
+      "Exploded view",
+      "X-ray view",
+      "Component names and uses",
+      "Guided maintenance procedures",
+      "Unity animations",
+      "React AI chatbot (OpenAI API, PDF-extracted knowledge)",
+      "Voice input for questions",
+    ],
+    howItWorks:
+      "The workshop loads a Unity WebGL model of the selected machine (chiller or boiler). Visitors can switch exploded and X-ray views, inspect named parts, and follow on-screen procedures. Skillbot is a React chat panel that sends questions to the OpenAI API with context extracted from PDF manuals, so answers stay tied to the machine documentation.",
+    thumbnail: skill3dImg,
+    video: null,
+    liveUrl: "https://skill3d.netlify.app/",
+    sourceUrl: null,
+    confidential: false,
+    visibilityNote: "Public WebGL build is linked; source code is not public.",
+  },
+  {
+    id: 9,
+    order: 6,
     title: "3D Retail Training Simulation",
     subtitle: "Unity WebGL training experience",
     role: "Unity · WebGL · Training",
@@ -336,10 +376,11 @@ export const projects = [
     sourceUrl: null,
     confidential: true,
     visibilityNote: "Company project — the public WebGL build is linked; source code is not public.",
+    hideIn3D: true,
   },
   {
     id: 3,
-    order: 6,
+    order: 7,
     title: "Learning with AR",
     subtitle: "Augmented-reality education app",
     role: "AR · Education",
@@ -367,7 +408,7 @@ export const projects = [
   },
   {
     id: 6,
-    order: 7,
+    order: 8,
     title: "Healthease",
     subtitle: "Healthcare booking app",
     role: "Android · Healthcare",
@@ -392,7 +433,7 @@ export const projects = [
   },
   {
     id: 5,
-    order: 8,
+    order: 9,
     title: "Fruit-Slicer",
     subtitle: "2D Unity game",
     role: "2D game",
@@ -418,7 +459,7 @@ export const projects = [
   },
   {
     id: 7,
-    order: 9,
+    order: 10,
     title: "DAR",
     subtitle: "Detect & Recognize system",
     role: "Android · Computer vision",
@@ -443,7 +484,7 @@ export const projects = [
   },
   {
     id: 4,
-    order: 10,
+    order: 11,
     title: "Obliviate",
     subtitle: "3D runner game",
     role: "Game · 3D runner",
@@ -529,7 +570,7 @@ export const skillCategories = [
     title: "Frontend",
     blurb: "Responsive, component-driven interfaces.",
     items: [
-      { name: "React", evidence: "project", usage: "Frontends for Nazrin Essence, Party Room, the Bigg Boss admin dashboard, and the workspace platform.", projectIds: [8, 2, 1, 10] },
+      { name: "React", evidence: "project", usage: "Frontends for Nazrin Essence, Party Room, the Bigg Boss admin dashboard, the workspace platform, and the Tactile Maintenance AI chat.", projectIds: [8, 2, 1, 10, 11] },
       { name: "Tailwind CSS", evidence: "project", usage: "Styling for the Nazrin Essence storefront and admin dashboard.", projectIds: [8] },
       { name: "Bootstrap", evidence: "project", usage: "Layout and components for this portfolio’s 2D pages.", projectIds: [] },
       { name: "HTML & CSS", evidence: "project", usage: "Foundation of every web project here.", projectIds: [] },
@@ -542,9 +583,9 @@ export const skillCategories = [
     title: "Languages",
     blurb: "Languages I use across stacks.",
     items: [
-      { name: "JavaScript", evidence: "project", usage: "React frontends and Node.js/Express backends.", projectIds: [8, 2, 1] },
+      { name: "JavaScript", evidence: "project", usage: "React frontends and Node.js/Express backends.", projectIds: [8, 2, 1, 11] },
       { name: "Python", evidence: "project", usage: "FastAPI backend for the workspace platform and the DAR computer-vision project.", projectIds: [10, 7] },
-      { name: "C# (Unity)", evidence: "project", usage: "Unity gameplay, AR, and simulation scripting.", projectIds: [1, 9, 3, 5, 4] },
+      { name: "C# (Unity)", evidence: "project", usage: "Unity gameplay, AR, and simulation scripting.", projectIds: [1, 9, 11, 3, 5, 4] },
       { name: "Java", evidence: "project", usage: "Native Android app development for Healthease.", projectIds: [6] },
     ],
   },
@@ -579,8 +620,8 @@ export const skillCategories = [
     title: "3D & Simulation",
     blurb: "Engines, AR, and 3D on the web.",
     items: [
-      { name: "Unity 3D", evidence: "project", usage: "Bigg Boss touchscreen app, retail training simulation, AR learning, and games.", projectIds: [1, 9, 3, 5, 4] },
-      { name: "WebGL", evidence: "project", usage: "Browser deployment of the Unity retail training simulation.", projectIds: [9] },
+      { name: "Unity 3D", evidence: "project", usage: "Bigg Boss touchscreen app, Tactile Maintenance workshop, retail training simulation, AR learning, and games.", projectIds: [1, 11, 9, 3, 5, 4] },
+      { name: "WebGL", evidence: "project", usage: "Browser deployment of the Tactile Maintenance workshop and the Unity retail training simulation.", projectIds: [11, 9] },
       { name: "Three.js", evidence: "project", usage: "3D on the web — including this SYDEV station.", projectIds: [] },
       { name: "Vuforia", evidence: "project", usage: "Marker-based tracking in Learning with AR.", projectIds: [3] },
       { name: "WebAR (8th Wall, MindAR)", evidence: "working", usage: "Working knowledge of browser-based AR toolkits.", projectIds: [] },
@@ -593,7 +634,7 @@ export const skillCategories = [
     items: [
       { name: "OpenCV", evidence: "project", usage: "Image preprocessing and detection in DAR.", projectIds: [7] },
       { name: "Tesseract OCR", evidence: "project", usage: "Used in an office project to extract text from images.", projectIds: [] },
-      { name: "OpenAI APIs", evidence: "project", usage: "Used in an office project to call the OpenAI API from application code.", projectIds: [] },
+      { name: "OpenAI APIs", evidence: "project", usage: "Skillbot in the Tactile Maintenance workshop calls the OpenAI API with PDF-extracted machine documentation.", projectIds: [11] },
     ],
   },
   {

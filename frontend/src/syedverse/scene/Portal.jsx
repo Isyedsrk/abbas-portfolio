@@ -1,29 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
-import { FaBriefcase, FaEnvelope, FaFolderOpen, FaHome, FaTools, FaUser } from "react-icons/fa";
 import * as THREE from "three";
 import { PALETTE, geo, mat } from "./assets";
 import { useInteractable } from "./InteractionManager";
+import { PORTAL_COLORS } from "../layouts";
 import { getState, setState, useStore } from "../store";
 import { input } from "../input";
-
-const ICONS = {
-  about: FaUser,
-  projects: FaFolderOpen,
-  skills: FaTools,
-  experience: FaBriefcase,
-  contact: FaEnvelope,
-};
-
-/** Original department gateway hues. The station itself stays on the shared cyan palette. */
-const PORTAL_COLORS = {
-  about: "#38bdf8",
-  projects: "#fb923c",
-  skills: "#4ade80",
-  experience: "#a78bfa",
-  contact: "#f87171",
-};
 
 const arcWide = new THREE.TorusGeometry(1, 0.013, 8, 72, Math.PI * 1.35);
 const arcNarrow = new THREE.TorusGeometry(1, 0.008, 6, 56, Math.PI * 0.7);
@@ -116,22 +98,21 @@ function RingEmbers({ radius, color, count, paused }) {
 
 /**
  * Department gateway, activated by clicking (`onClick`) or, while exploring, by walking up to it
- * and pressing E (`onEnter`). Labels stay in HTML so they stay sharp over the vortex.
+ * and pressing E (`onEnter`).
  */
-export default function Portal({ id, deptId, position, rotY = 0, color, label, verb = "Enter", onEnter, onClick, size = 1.05, hideLabel = false }) {
+export default function Portal({ id, deptId, position, rotY = 0, color, label, verb = "Enter", onEnter, onClick, size = 1.05 }) {
   const ringOuter = useRef();
   const ringInner = useRef();
   const arcs = useRef();
   const gyro = useRef();
   const visual = useRef();
-  const { gl, size: view } = useThree();
+  const { gl } = useThree();
   const quality = useStore((s) => s.settings.quality);
   const reduce = useStore((s) => s.settings.reducedMotion);
   const isFocused = useStore((s) => s.focused?.id === id || (deptId && s.hoveredPortal === deptId));
   const covered = useStore((s) => Boolean((s.panel && !s.panel.dock) || s.paused));
   const busy = useStore((s) => s.cameraBusy || s.transitioning);
   const clickable = Boolean(onClick) && !covered && !busy;
-  const compact = view.width < 820;
   const portalColor = (deptId && PORTAL_COLORS[deptId]) || color || PALETTE.accent;
 
   const surface = useMemo(() => makeVortex(portalColor), [portalColor]);
@@ -170,6 +151,9 @@ export default function Portal({ id, deptId, position, rotY = 0, color, label, v
     onInteract: onEnter,
   });
 
+  const radius = size * 1.12;
+  const cy = radius + 0.12;
+
   useFrame((_, dt) => {
     const still = getState().settings.reducedMotion;
     const focus = surface.uniforms.uFocus;
@@ -186,11 +170,6 @@ export default function Portal({ id, deptId, position, rotY = 0, color, label, v
     if (visual.current) visual.current.scale.setScalar(1 + focus.value * 0.035);
   });
 
-  const radius = size * 1.12;
-  const cy = radius + 0.12;
-  const labelLift = radius + 0.72;
-  const labelY = cy + labelLift;
-  const Icon = (deptId && ICONS[deptId]) || FaHome;
   const embers = quality === "high" ? 22 : 10;
 
   const hover = (on) => (e) => {
@@ -226,33 +205,12 @@ export default function Portal({ id, deptId, position, rotY = 0, color, label, v
         <pointLight color={portalColor} intensity={2.4} distance={5.5} decay={2} />
       </group>
 
-      {hideLabel || covered ? null : (
-        <Html
-          position={[0, labelY, 0]}
-          transform
-          sprite
-          center
-          distanceFactor={compact ? 6 : 7}
-          occlude={false}
-          zIndexRange={[18, 0]}
-          wrapperClass="sv-html"
-          style={{ pointerEvents: "none" }}
-        >
-          <div className={`sv-gate${isFocused ? " is-focus" : ""}`}>
-            <span className="sv-gate__icon" aria-hidden>
-              <Icon />
-            </span>
-            <span className="sv-gate__name">{label}</span>
-          </div>
-        </Html>
-      )}
-
       {clickable ? (
         <mesh
           geometry={geo.plane()}
           material={hitMat}
-          position={[0, (labelY + 0.15) / 2, 0.35]}
-          scale={[radius * 2.5, labelY + 0.55, 1]}
+          position={[0, cy, 0.35]}
+          scale={[radius * 2.2, radius * 2.2, 1]}
           onClick={(e) => {
             e.stopPropagation();
             if (input.pointerDragged) return;

@@ -28,13 +28,6 @@
   flex-shrink: 0;
 }
 
-.p2d-hero__logo {
-  display: block;
-  height: clamp(72px, 12vw, 110px);
-  width: auto;
-  margin: 0 0 0.6rem;
-}
-
 .p2d-nav__list {
   list-style: none;
   display: flex;
@@ -95,19 +88,6 @@
   font-size: 1.3rem;
   color: var(--pf-accent);
   margin: 0 0 1rem;
-}
-
-.p2d-hero__cta {
-  margin: 1.25rem 0 1rem;
-}
-
-.p2d-hero__3d {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.08rem;
-  padding: 0.72rem 1.2rem;
-  box-shadow: 0 0 28px rgba(34, 211, 238, 0.2);
 }
 
 .p2d-hero__summary,

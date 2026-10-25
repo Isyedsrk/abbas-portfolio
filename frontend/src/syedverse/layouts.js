@@ -20,6 +20,15 @@ export const DEPARTMENTS = [
   { id: "contact", label: "Contact", short: "Contact", portalLabel: "Contact", color: ACCENT },
 ];
 
+/** Ring hues in the Hub. The station chrome stays cyan; these identify each gateway. */
+export const PORTAL_COLORS = {
+  about: "#38bdf8",
+  projects: "#fb923c",
+  skills: "#4ade80",
+  experience: "#a78bfa",
+  contact: "#f87171",
+};
+
 /** Sections that open as readable panels. */
 export const SECTION_IDS = ["about", "projects", "skills", "experience", "contact"];
 
@@ -126,8 +135,9 @@ const PROJECT_RING = 9;
 const PROJECTS_CENTER_Z = -2;
 const projectArcStart = 42;
 const projectArcEnd = 318;
-const projectKiosks = projects.map((p, i) => {
-  const t = projects.length === 1 ? 0.5 : i / (projects.length - 1);
+const stationProjects = projects.filter((p) => !p.hideIn3D);
+const projectKiosks = stationProjects.map((p, i) => {
+  const t = stationProjects.length === 1 ? 0.5 : i / (stationProjects.length - 1);
   const deg = projectArcEnd - t * (projectArcEnd - projectArcStart);
   const [x, z] = polar(deg, PROJECT_RING);
   return {

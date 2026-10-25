@@ -1,7 +1,7 @@
 import { getState, setState } from "./store";
 import { HUB_VIEW, getLayout, hubPortals } from "./layouts";
 import { clearInput } from "./input";
-import { cancelFlight, flyTo, readPose, resetHubOrbit, stationRig, syncGalleryOrbitFromPose } from "./camera/cameraRig";
+import { cancelFlight, flyTo, readPose, resetGalleryOrbit, resetHubOrbit, restoreHubCamera, stationRig, syncGalleryOrbitFromPose } from "./camera/cameraRig";
 import { DEPARTMENT_PIVOTS, findHotspotFor, getHotspot } from "./hotspots";
 
 /* ---------------- Pointer lock ---------------- */
@@ -81,7 +81,15 @@ export function goTo(world, { spawn, glide = false } = {}) {
   clearInput();
   cancelFlight(stationRig);
   const reduce = s.settings.reducedMotion;
-  setState({ transitioning: true, panel: null, paused: false, focused: null, cameraBusy: false });
+  setState({
+    transitioning: true,
+    panel: null,
+    paused: false,
+    focused: null,
+    cameraBusy: false,
+    hoveredPortal: null,
+    hubRestore: world === "hub",
+  });
 
   window.clearTimeout(transitionTimer);
   transitionTimer = window.setTimeout(() => {
@@ -98,7 +106,11 @@ export function goTo(world, { spawn, glide = false } = {}) {
         };
       }
     }
-    if (world === "hub") resetHubOrbit({ instant: true });
+    if (world === "hub") {
+      resetHubOrbit({ instant: true });
+      resetGalleryOrbit({ instant: true });
+      restoreHubCamera(stationRig.camera);
+    }
     clearViewHistory();
     setState((st) => ({
       world,
@@ -106,16 +118,17 @@ export function goTo(world, { spawn, glide = false } = {}) {
       spawnNonce: st.spawnNonce + 1,
       activeHotspot: null,
       viewDepth: 0,
+      hubRestore: world === "hub",
     }));
     markVisited(world);
-    window.setTimeout(() => setState({ transitioning: false }), reduce ? 0 : FADE_MS);
+    window.setTimeout(() => setState({ transitioning: false, hubRestore: false }), reduce ? 0 : FADE_MS);
   }, reduce ? 0 : FADE_MS);
 }
 
 export const enterDepartment = (id) => goTo(id, { glide: true });
 
 export function returnToHub() {
-  goTo("hub", { spawn: { pos: HUB_VIEW.pos, yaw: 0 } });
+  goTo("hub", { spawn: { pos: HUB_VIEW.pos, yaw: 0, restoreHub: true } });
 }
 
 /* ---------------- Camera flights ---------------- */
@@ -381,6 +394,7 @@ export function exitExplore() {
     focused: null,
     transitioning: false,
     hoveredPortal: null,
+    hubRestore: false,
   });
   if (leave3D) leave3D();
 }

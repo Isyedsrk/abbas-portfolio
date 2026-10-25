@@ -39,6 +39,16 @@ const TITLE_ALIASES = {
   ],
   Obliviate: ['obliviate'],
   'Party Room': ['party room', 'watch together', 'sync video'],
+  'Tactile Maintenance': [
+    'tactile maintenance',
+    'skill3d',
+    'skill 3d',
+    'chiller',
+    'boiler',
+    'skillbot',
+    '3d workshop',
+    '3d interactive',
+  ],
 };
 
 function normalize(text) {
