@@ -41,12 +41,22 @@ const PORTAL_ARC_RADIUS = 7;
 const PORTAL_ARC_HALF = 58;
 /** How far the hub camera may swing across the portal arc, in radians. */
 export const HUB_ORBIT_LIMIT = 0.34;
-export const HUB_VIEW = { pos: [0, 1.85, 7.6], look: [0, 1.42, -5.2] };
+/** Vertical field of view for the hub overview. */
+export const HUB_FOV = 46;
+/**
+ * Default hub overview: just behind the character, near head height, looking out over the portal arc.
+ * Positions are the resting pose (azimuth 0, zoom 1).
+ */
+export const HUB_VIEW = { pos: [0, 1.4, 6.6], look: [0, 1.78, -6.4] };
+/** About and Contact stay in the station data, but they are not gateways on the hub for now. */
+const HUB_PORTAL_IDS = new Set(["projects", "skills", "experience"]);
+export const HUB_DEPARTMENTS = DEPARTMENTS.filter((d) => HUB_PORTAL_IDS.has(d.id));
 export const EYE_HEIGHT = 1.7;
 
 const polar = (deg, r) => [Math.sin(deg * DEG) * r, Math.cos(deg * DEG) * r];
 
-export const hubPortals = DEPARTMENTS.map((d, i) => {
+export const hubPortals = DEPARTMENTS.flatMap((d, i) => {
+  if (!HUB_PORTAL_IDS.has(d.id)) return [];
   const t = DEPARTMENTS.length === 1 ? 0.5 : i / (DEPARTMENTS.length - 1);
   const theta = (-PORTAL_ARC_HALF + t * 2 * PORTAL_ARC_HALF) * DEG;
   const x = HUB_PIVOT[0] + Math.sin(theta) * PORTAL_ARC_RADIUS;
@@ -54,14 +64,14 @@ export const hubPortals = DEPARTMENTS.map((d, i) => {
   const rotY = -theta;
   const fx = Math.sin(rotY);
   const fz = Math.cos(rotY);
-  return {
+  return [{
     ...d,
     position: [x, 0, z],
     /** Faces the centre of the arc (and so the hub camera). */
     rotY,
     /** Where the camera stops in front of the portal before stepping through. */
     entry: { position: [x + fx * 2.3, 1.72, z + fz * 2.3], lookAt: [x, 1.15, z] },
-  };
+  }];
 });
 
 const hub = {

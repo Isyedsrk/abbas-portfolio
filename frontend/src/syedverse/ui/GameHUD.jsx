@@ -1,7 +1,24 @@
-import { DEPARTMENTS, PORTAL_COLORS, getDepartment } from "../layouts";
+import { useEffect, useState } from "react";
+import { HUB_DEPARTMENTS, PORTAL_COLORS, getDepartment } from "../layouts";
 import { enterPortal, exitExplore, goBackView, goHome, setPaused, triggerFocused } from "../actions";
 import { isGameplayActive, updateSettings, useStore } from "../store";
+import useMobileInspect from "../useMobileInspect";
 import BrandLogo from "../../components/BrandLogo";
+
+/** Phone hub hint: one line, then it leaves so the department row stays clear. */
+function usePhoneRingHint(active) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setVisible(false);
+      return undefined;
+    }
+    setVisible(true);
+    const id = window.setTimeout(() => setVisible(false), 3000);
+    return () => window.clearTimeout(id);
+  }, [active]);
+  return visible;
+}
 
 const CONTROLS = [
   { keys: ["Drag"], alt: "or scroll to zoom", action: "Orbit / look", essential: true },
@@ -43,6 +60,8 @@ export default function GameHUD() {
   const transitioning = useStore((s) => s.transitioning);
   const viewDepth = useStore((s) => s.viewDepth);
   const cameraBusy = useStore((s) => s.cameraBusy);
+  const mobile = useMobileInspect();
+  const showRingHint = usePhoneRingHint(mobile && world === "hub" && !cameraBusy);
   const active = useStore((s) => isGameplayActive(s));
   const inDepartment = world !== "hub";
   const dept = getDepartment(world);
@@ -55,13 +74,15 @@ export default function GameHUD() {
         <button type="button" className="sv-hud__brand" onClick={goHome} aria-label="SYDEV — return to hub">
           <BrandLogo className="sv-hud__logo" />
         </button>
-        <div className="sv-location" style={{ "--c": locColor }}>
-          <span className="sv-location__dot" />
-          <span>
-            <small>{inDepartment ? "Department" : "Exploring"}</small>
-            {dept ? dept.label : "Central Hub"}
-          </span>
-        </div>
+        {inDepartment ? (
+          <div className="sv-location" style={{ "--c": locColor }}>
+            <span className="sv-location__dot" />
+            <span>
+              <small>Department</small>
+              {dept?.label}
+            </span>
+          </div>
+        ) : null}
         <div className="sv-hud__buttons sv-hud__buttons--left">
           {!inDepartment ? (
             <button type="button" className="sv-btn sv-btn--small sv-btn--danger" onClick={exitExplore}>
@@ -89,7 +110,7 @@ export default function GameHUD() {
         </div>
       </div>
 
-      {showControls && !isTouch ? (
+      {showControls && !isTouch && !mobile ? (
         <div className="sv-hud__bl sv-controls">
           <div className="sv-controls__head">
             <p className="sv-controls__title">Explore controls</p>
@@ -104,9 +125,9 @@ export default function GameHUD() {
       <div className="sv-hud__bc">
         {world === "hub" && !cameraBusy ? (
           <div className="sv-portal-key">
-            <p className="sv-hint">Hover a ring or pick a department</p>
+            {!mobile || showRingHint ? <p className="sv-hint">Hover a ring or pick a department</p> : null}
             <nav className="sv-portal-key__list" aria-label="Department portals">
-              {DEPARTMENTS.map((d) => (
+              {HUB_DEPARTMENTS.map((d) => (
                 <button
                   key={d.id}
                   type="button"

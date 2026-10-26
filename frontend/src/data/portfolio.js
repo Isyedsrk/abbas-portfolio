@@ -30,7 +30,7 @@ export const profile = {
   location: "Maharashtra, India",
   photo: profilePhoto,
   summary:
-    "Detail-oriented Full-Stack Developer with 1+ years of experience delivering modern web applications and 3D/AR solutions. Experienced with React, FastAPI, PostgreSQL, and secure authentication flows using Supertokens. Contributed to building a workspace management platform with multi-workspace membership and role-based access. Skilled in Unity 3D, WebGL, and AI/computer vision tools such as OpenCV, Tesseract, and OpenAI APIs.",
+    "Detail-oriented Full-Stack Developer with 1+ years of experience delivering modern web applications and 3D/AR solutions. Experienced with React, FastAPI, PostgreSQL, and secure authentication flows using Supertokens. Skilled in Unity 3D, WebGL, and AI/computer vision tools such as OpenCV, Tesseract, and OpenAI APIs.",
   intro:
     "I am a passionate and enthusiastic Web App Developer with a strong foundation in full-stack development, GUI design, and Python programming. Skilled in React.js, Node.js, Express, Three.js, MySQL, and WebGL, I actively explore modern technologies to build efficient and interactive applications. As a software developer, I am seeking opportunities in frontend development, full-stack development, AR/VR integration, and data analysis. My diverse technical skill set and dedication to continuous learning enable me to contribute effectively to innovative projects and grow within a dynamic team environment.",
   interests: [
@@ -98,7 +98,7 @@ export const experience = [
       "Built role-based access control (Super Admin, Admin, Marketer, Reviewer) and workspace user management.",
       "Integrated additional APIs (Submissions & Policies) into the existing architecture.",
     ],
-    projectIds: [10],
+    projectIds: [],
   },
   {
     id: "skilliza-fullstack",
@@ -130,7 +130,7 @@ export const experience = [
       "Developed MCQ learning modules with audio/visual feedback, timed progression, and gated completion logic across training zones.",
       "Integrated smooth animation transitions for camera movement, door interactions, and zone-triggered events.",
     ],
-    projectIds: [9],
+    projectIds: [],
   },
 ];
 
@@ -229,36 +229,6 @@ export const projects = [
     visibilityNote: "Source code is not public.",
   },
   {
-    id: 10,
-    order: 3,
-    title: "Workspace Management Platform",
-    subtitle: "Multi-workspace SaaS",
-    role: "Backend · Auth · RBAC",
-    type: "office",
-    nature: "Office project",
-    isLive: false,
-    year: "Nov 2025 – Present",
-    team: null,
-    description:
-      "A workspace management platform with multi-workspace membership, secure invite onboarding, and role-based access control.",
-    techs: ["FastAPI", "Python", "PostgreSQL", "React", "Supertokens"],
-    contribution: [
-      "Developed the platform with FastAPI + PostgreSQL and a React frontend.",
-      "Implemented Supertokens authentication, multi-workspace membership, and secure invite onboarding.",
-      "Built role-based access control (Super Admin, Admin, Marketer, Reviewer) and workspace user management.",
-      "Integrated additional APIs (Submissions & Policies) into the existing architecture.",
-    ],
-    features: [],
-    howItWorks: null,
-    thumbnail: null,
-    video: null,
-    liveUrl: null,
-    sourceUrl: null,
-    confidential: true,
-    visibilityNote:
-      "Internal company product. Source code, screenshots, and data are confidential — only my responsibilities are described here.",
-  },
-  {
     id: 1,
     order: 4,
     title: "Biggboss Interactive Touchscreen System",
@@ -342,41 +312,6 @@ export const projects = [
     sourceUrl: null,
     confidential: false,
     visibilityNote: "Public WebGL build is linked; source code is not public.",
-  },
-  {
-    id: 9,
-    order: 6,
-    title: "3D Retail Training Simulation",
-    subtitle: "Unity WebGL training experience",
-    role: "Unity · WebGL · Training",
-    type: "office",
-    nature: "Office project",
-    isLive: true,
-    year: "Dec 2024 – May 2025",
-    team: null,
-    description:
-      "An interactive 3D retail training simulation built in Unity and deployed via WebGL for browser-based access.",
-    techs: ["Unity", "C#", "WebGL"],
-    contribution: [
-      "Led end-to-end development of the simulation in Unity and deployed it via WebGL.",
-      "Implemented click-to-teleport navigation, drag-to-rotate camera with vertical clamping, and zone-based camera transitions.",
-      "Developed MCQ learning modules with audio/visual feedback, timed progression, and gated completion logic.",
-      "Integrated animation transitions for camera movement, door interactions, and zone-triggered events.",
-    ],
-    features: [
-      "Click-to-teleport navigation",
-      "Zone-based camera transitions",
-      "MCQ learning modules with feedback",
-      "Gated completion across training zones",
-    ],
-    howItWorks: null,
-    thumbnail: null,
-    video: null,
-    liveUrl: "https://pepsi-store.netlify.app/",
-    sourceUrl: null,
-    confidential: true,
-    visibilityNote: "Company project — the public WebGL build is linked; source code is not public.",
-    hideIn3D: true,
   },
   {
     id: 3,
@@ -570,7 +505,7 @@ export const skillCategories = [
     title: "Frontend",
     blurb: "Responsive, component-driven interfaces.",
     items: [
-      { name: "React", evidence: "project", usage: "Frontends for Nazrin Essence, Party Room, the Bigg Boss admin dashboard, the workspace platform, and the Tactile Maintenance AI chat.", projectIds: [8, 2, 1, 10, 11] },
+      { name: "React", evidence: "project", usage: "Frontends for Nazrin Essence, Party Room, the Bigg Boss admin dashboard, and the Tactile Maintenance AI chat.", projectIds: [8, 2, 1, 11] },
       { name: "Tailwind CSS", evidence: "project", usage: "Styling for the Nazrin Essence storefront and admin dashboard.", projectIds: [8] },
       { name: "Bootstrap", evidence: "project", usage: "Layout and components for this portfolio’s 2D pages.", projectIds: [] },
       { name: "HTML & CSS", evidence: "project", usage: "Foundation of every web project here.", projectIds: [] },
@@ -584,8 +519,8 @@ export const skillCategories = [
     blurb: "Languages I use across stacks.",
     items: [
       { name: "JavaScript", evidence: "project", usage: "React frontends and Node.js/Express backends.", projectIds: [8, 2, 1, 11] },
-      { name: "Python", evidence: "project", usage: "FastAPI backend for the workspace platform and the DAR computer-vision project.", projectIds: [10, 7] },
-      { name: "C# (Unity)", evidence: "project", usage: "Unity gameplay, AR, and simulation scripting.", projectIds: [1, 9, 11, 3, 5, 4] },
+      { name: "Python", evidence: "project", usage: "Computer-vision work on the DAR project.", projectIds: [7] },
+      { name: "C# (Unity)", evidence: "project", usage: "Unity gameplay, AR, and simulation scripting.", projectIds: [1, 11, 3, 5, 4] },
       { name: "Java", evidence: "project", usage: "Native Android app development for Healthease.", projectIds: [6] },
     ],
   },
@@ -596,10 +531,10 @@ export const skillCategories = [
     items: [
       { name: "Node.js", evidence: "project", usage: "APIs for Nazrin Essence and the Bigg Boss touchscreen system.", projectIds: [8, 1] },
       { name: "Express.js", evidence: "project", usage: "REST APIs with secure CRUD and Multer media processing.", projectIds: [8, 1] },
-      { name: "FastAPI", evidence: "project", usage: "Workspace management platform backend with auth and RBAC.", projectIds: [10] },
+      { name: "FastAPI", evidence: "project", usage: "Python APIs with authentication and role-based access.", projectIds: [] },
       { name: "Socket.IO", evidence: "project", usage: "Real-time sync between Unity, dashboards, and clients.", projectIds: [1, 2, 8] },
-      { name: "Authentication", evidence: "project", usage: "JWT auth in Nazrin Essence; Supertokens with RBAC on the workspace platform.", projectIds: [8, 10] },
-      { name: "REST APIs", evidence: "project", usage: "Backend APIs across the full-stack projects.", projectIds: [8, 1, 10] },
+      { name: "Authentication", evidence: "project", usage: "JWT auth in Nazrin Essence, plus Supertokens with role-based access.", projectIds: [8] },
+      { name: "REST APIs", evidence: "project", usage: "Backend APIs across the full-stack projects.", projectIds: [8, 1] },
     ],
   },
   {
@@ -607,7 +542,7 @@ export const skillCategories = [
     title: "Databases & BaaS",
     blurb: "Relational data and cloud backends.",
     items: [
-      { name: "PostgreSQL", evidence: "project", usage: "Primary database for Nazrin Essence and the workspace platform.", projectIds: [8, 10] },
+      { name: "PostgreSQL", evidence: "project", usage: "Primary database for Nazrin Essence.", projectIds: [8] },
       { name: "MySQL", evidence: "project", usage: "Relational data for the Bigg Boss touchscreen system.", projectIds: [1] },
       { name: "SQLite", evidence: "project", usage: "Local storage in Healthease.", projectIds: [6] },
       { name: "MongoDB", evidence: "project", usage: "Used in office project development to store and query application data.", projectIds: [] },
@@ -620,8 +555,8 @@ export const skillCategories = [
     title: "3D & Simulation",
     blurb: "Engines, AR, and 3D on the web.",
     items: [
-      { name: "Unity 3D", evidence: "project", usage: "Bigg Boss touchscreen app, Tactile Maintenance workshop, retail training simulation, AR learning, and games.", projectIds: [1, 11, 9, 3, 5, 4] },
-      { name: "WebGL", evidence: "project", usage: "Browser deployment of the Tactile Maintenance workshop and the Unity retail training simulation.", projectIds: [11, 9] },
+      { name: "Unity 3D", evidence: "project", usage: "Bigg Boss touchscreen app, Tactile Maintenance workshop, AR learning, and games.", projectIds: [1, 11, 3, 5, 4] },
+      { name: "WebGL", evidence: "project", usage: "Browser deployment of the Tactile Maintenance workshop.", projectIds: [11] },
       { name: "Three.js", evidence: "project", usage: "3D on the web — including this SYDEV station.", projectIds: [] },
       { name: "Vuforia", evidence: "project", usage: "Marker-based tracking in Learning with AR.", projectIds: [3] },
       { name: "WebAR (8th Wall, MindAR)", evidence: "working", usage: "Working knowledge of browser-based AR toolkits.", projectIds: [] },
@@ -643,7 +578,7 @@ export const skillCategories = [
     blurb: "Version control, testing, and delivery.",
     items: [
       { name: "Git & GitHub", evidence: "project", usage: "Version control across personal and office projects.", projectIds: [] },
-      { name: "Docker", evidence: "project", usage: "Used to containerize services for the workspace platform and the 3D retail training project.", projectIds: [10, 9] },
+      { name: "Docker", evidence: "practice", usage: "Used to containerize application services.", projectIds: [] },
       { name: "Postman", evidence: "practice", usage: "Used to test REST APIs while building backend services.", projectIds: [] },
       { name: "Cursor IDE / VS Code", evidence: "practice", usage: "Daily development environment.", projectIds: [] },
     ],

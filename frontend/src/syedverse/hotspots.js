@@ -78,6 +78,50 @@ function inspectDistance(screen, fovDeg = 62) {
   return screen.height / 2 / Math.tan(half) / screen.inspectFill;
 }
 
+/**
+ * Stand-off that keeps a whole exhibit inside the frustum.
+ * Height still uses inspectFill. Width uses a near-full horizontal fit, so a narrow
+ * viewport (the phone top pane) pulls the camera back along the same ray.
+ * On a wide viewport the height distance is larger, and desktop framing stays put.
+ */
+export function screenStandOff(screen, aspect, fovDeg = 62, widthFill = 0.92) {
+  const vHalf = (fovDeg * Math.PI) / 360;
+  const hHalf = Math.atan(Math.tan(vHalf) * Math.max(0.2, aspect || 1));
+  const distH = screen.height / 2 / Math.tan(vHalf) / screen.inspectFill;
+  const distW = screen.width / 2 / Math.tan(hHalf) / widthFill;
+  return Math.max(distH, distW);
+}
+
+/** Authored inspect pose, moved back along its ray when the viewport is too narrow. */
+export function fittedExhibitPosition(hotspot, aspect) {
+  const look = hotspot.lookAt;
+  const cam = hotspot.cameraPosition;
+  const dx = cam[0] - look[0];
+  const dy = cam[1] - look[1];
+  const dz = cam[2] - look[2];
+  const base = Math.hypot(dx, dy, dz) || 1;
+  const dist = Math.max(base, screenStandOff(EXHIBIT_SCREEN, aspect));
+  const scale = dist / base;
+  return [look[0] + dx * scale, look[1] + dy * scale, look[2] + dz * scale];
+}
+
+/** Perpendicular distance from a world point to the authored inspect ray. */
+export function exhibitRayGap(hotspot, x, y, z) {
+  const look = hotspot.lookAt;
+  const cam = hotspot.cameraPosition;
+  const dx = cam[0] - look[0];
+  const dy = cam[1] - look[1];
+  const dz = cam[2] - look[2];
+  const len = Math.hypot(dx, dy, dz) || 1;
+  const px = x - look[0];
+  const py = y - look[1];
+  const pz = z - look[2];
+  const cx = dy * pz - dz * py;
+  const cy = dz * px - dx * pz;
+  const cz = dx * py - dy * px;
+  return Math.hypot(cx, cy, cz) / len;
+}
+
 /** Camera standing in front of a department screen, looking at its centre along the screen normal. */
 function screenInspectPose(origin, rotY, screen) {
   const dist = inspectDistance(screen);

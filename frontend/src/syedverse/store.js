@@ -52,6 +52,8 @@ let state = {
   viewDepth: 0,
   /** A scripted camera flight is running. */
   cameraBusy: false,
+  /** Keep the inspect framing while a project sidebar is opening, open, or closing. */
+  dockFrame: false,
   paused: false,
   pointerLocked: false,
   focused: null,

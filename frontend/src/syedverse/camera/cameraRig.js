@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { HUB_PIVOT, HUB_VIEW } from "../layouts";
+import { HUB_FOV, HUB_PIVOT, HUB_VIEW } from "../layouts";
 
 /**
  * Centralised camera flights. Exactly one component per canvas (CameraTransitionController)
@@ -63,7 +63,6 @@ export function resetHubOrbit({ instant = false } = {}) {
 
 const lookAt = new THREE.Vector3();
 /** Same FOV as the Canvas default so the first Hub load and every return match. */
-const HUB_FOV = 52;
 
 export function setHubViewportAspect() {
   /* Viewport aspect no longer drives Hub FOV; kept so existing callers stay valid. */

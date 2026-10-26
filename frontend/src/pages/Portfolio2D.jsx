@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FaCube, FaDownload, FaEnvelope } from "react-icons/fa";
+import { FaCube } from "react-icons/fa";
 import BrandLogo from "../components/BrandLogo";
 import ProjectGallery from "../components/portfolio/ProjectGallery";
 import ProjectDetail from "../components/portfolio/ProjectDetail";
 import { ContactCard, EducationList, ExperienceTimeline, ProfileLinks, SkillsExplorer } from "../components/portfolio/Sections";
-import { EMPTY_PROJECT_FILTER, contact, getProject, profile } from "../data/portfolio";
+import { EMPTY_PROJECT_FILTER, getProject, profile } from "../data/portfolio";
 import "./portfolio2d.css";
 
 const SECTIONS = [
@@ -65,6 +65,7 @@ function ProjectModal({ project, onClose }) {
 
 export default function Portfolio2D() {
   const [filter, setFilter] = useState(EMPTY_PROJECT_FILTER);
+  const [navOpen, setNavOpen] = useState(false);
   const [params, setParams] = useSearchParams();
   const selected = getProject(params.get("project"));
 
@@ -73,24 +74,42 @@ export default function Portfolio2D() {
     restore2DScroll();
   }, []);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = () => {
+      if (mq.matches) setNavOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   const openProject = (id) => setParams({ project: String(id) }, { replace: false });
   const closeProject = () => setParams({}, { replace: false });
 
   return (
     <div className="p2d">
-      <nav className="p2d-nav" aria-label="Portfolio sections">
+      <nav className={`p2d-nav${navOpen ? " is-open" : ""}`} aria-label="Portfolio sections">
         <div className="container col-xxl-10 px-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">
           <BrandLogo to="/" className="p2d-nav__logo" />
+          <button
+            type="button"
+            className="p2d-nav__burger"
+            aria-label={navOpen ? "Close menu" : "Open menu"}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            <span />
+            <span />
+          </button>
           <ul className="p2d-nav__list">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`}>{s.label}</a>
+                <a href={`#${s.id}`} onClick={() => setNavOpen(false)}>
+                  {s.label}
+                </a>
               </li>
             ))}
           </ul>
-          <Link to="/explore" className="pf-btn pf-btn--primary p2d-nav__3d" onClick={remember2DScroll}>
-            <FaCube aria-hidden /> Explore 3D World
-          </Link>
         </div>
       </nav>
 
@@ -102,15 +121,9 @@ export default function Portfolio2D() {
               <p className="p2d-hero__headline">{profile.headline}</p>
               <p className="p2d-hero__summary">{profile.summary}</p>
               <div className="ps-links">
-                <a className="pf-btn" href={profile.cv.url} download={profile.cv.downloadName}>
-                  <FaDownload aria-hidden /> Download CV
-                </a>
-                <a className="pf-btn" href={`mailto:${contact.email}`}>
-                  <FaEnvelope aria-hidden /> {contact.email}
-                </a>
-                <a className="pf-btn" href="#projects">
-                  View projects
-                </a>
+                <Link to="/explore" className="pf-btn pf-btn--primary" onClick={remember2DScroll}>
+                  <FaCube aria-hidden /> Explore 3D World
+                </Link>
               </div>
             </div>
             <img className="p2d-hero__photo" src={profile.photo} alt={profile.name} width="320" height="320" />

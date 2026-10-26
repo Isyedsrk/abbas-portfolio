@@ -27,7 +27,7 @@ export default function useStationKeys() {
 
       if (e.code === "Escape") {
         if (unlockedRecently()) return;
-        if (s.panel) closePanel();
+        if (s.panel || (s.world === "projects" && s.activeHotspot)) closePanel();
         else if (isInWorldInspect(s)) goBackView();
         else if (s.mode === "explore") setPaused(!s.paused);
         return;

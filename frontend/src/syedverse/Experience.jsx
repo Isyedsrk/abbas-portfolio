@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import SpaceStation from "./scene/SpaceStation";
+import { HUB_FOV, HUB_VIEW } from "./layouts";
 import { getState, updateSettings, useStore } from "./store";
 
 function ProgressReporter({ onProgress }) {
@@ -38,7 +39,7 @@ export default function Experience({ onReady, onProgress, onContextLost }) {
         <Canvas
           dpr={dpr}
           frameloop={frameloop}
-          camera={{ fov: 52, near: 0.1, far: 400, position: [0, 1.85, 7.6] }}
+          camera={{ fov: HUB_FOV, near: 0.1, far: 400, position: HUB_VIEW.pos }}
           gl={{ antialias: quality === "high", powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
           onCreated={({ gl }) => {
             let lostTimer = null;

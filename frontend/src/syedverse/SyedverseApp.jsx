@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SafeBoundary from "./SafeBoundary";
 import DepartmentPanel from "./ui/DepartmentPanel";
+import useMobileInspect from "./useMobileInspect";
 import GameHUD from "./ui/GameHUD";
 import TouchControls from "./ui/TouchControls";
 import PauseMenu from "./ui/PauseMenu";
@@ -51,6 +52,11 @@ export default function SyedverseApp() {
   const mounted = useRef(true);
 
   const reduce = useStore((s) => s.settings.reducedMotion);
+  const mobileInspect = useMobileInspect();
+  const splitInspect = useStore((s) => {
+    if (s.panel?.dock) return true;
+    return mobileInspect && (s.world === "skills" || s.world === "experience") && Boolean(s.activeHotspot);
+  });
 
   useEffect(() => {
     bindLeave3D(() => navigate("/", { replace: false }));
@@ -70,6 +76,7 @@ export default function SyedverseApp() {
       activeHotspot: null,
       viewDepth: 0,
       cameraBusy: false,
+      dockFrame: false,
       hubRestore: false,
     });
     document.body.classList.add("sv-body");
@@ -130,7 +137,7 @@ export default function SyedverseApp() {
   const has3D = webgl && !error;
 
   return (
-    <div className={`sv-root${reduce ? " sv-reduce" : ""}`} data-mode="explore">
+    <div className={`sv-root${reduce ? " sv-reduce" : ""}${splitInspect ? " sv-inspect" : ""}`} data-mode="explore">
       <div className="sv-backdrop" aria-hidden />
       {has3D && Experience ? (
         <SafeBoundary key={attempt} onError={(e) => onSceneFailure(e?.message ?? "unknown error")} fallback={null}>

@@ -80,6 +80,8 @@ export function goTo(world, { spawn, glide = false } = {}) {
   releaseLook();
   clearInput();
   cancelFlight(stationRig);
+  dockClosePending = false;
+  afterDockClose = null;
   const reduce = s.settings.reducedMotion;
   setState({
     transitioning: true,
@@ -87,6 +89,7 @@ export function goTo(world, { spawn, glide = false } = {}) {
     paused: false,
     focused: null,
     cameraBusy: false,
+    dockFrame: false,
     hoveredPortal: null,
     hubRestore: world === "hub",
   });
@@ -188,10 +191,62 @@ function hotspotPanel(h) {
   return usesDockedPanel(h) ? { ...h.panel, dock: true, hotspotId: h.id } : null;
 }
 
+/** Project sidebars wait until the inspect flight has finished. */
+function defersSidebar(h) {
+  return h?.departmentId === "projects" && usesDockedPanel(h);
+}
+
+/** True while a project sidebar is playing its close animation. */
+let dockClosePending = false;
+let afterDockClose = null;
+
+function beginProjectSidebarClose(next) {
+  const s = getState();
+  if (s.panel?.closing) return;
+  if (!s.panel?.dock || s.settings.reducedMotion) {
+    next();
+    return;
+  }
+  afterDockClose = next;
+  dockClosePending = true;
+  setState({ panel: { ...s.panel, closing: true }, cameraBusy: true });
+}
+
 /**
- * Fly to a hotspot's inspection view. Projects / About / Contact dock a side panel; Skills and
- * Experience keep the details on the in-world screen. A new selection made while a flight is
- * running replaces it from wherever the camera currently is.
+ * Closing a docked project inspect waits for the sidebar to finish closing, then flies back.
+ * If the camera is still travelling and the sidebar is not open yet, it returns immediately.
+ */
+export function closePanel() {
+  const s = getState();
+  const projectInspect = s.world === "projects" && s.activeHotspot && (s.panel?.dock || !s.panel);
+  if (projectInspect) {
+    if (s.panel?.closing) return;
+    if (s.panel?.dock) {
+      beginProjectSidebarClose(() => returnToProjectGallery());
+      return;
+    }
+    dockClosePending = false;
+    afterDockClose = null;
+    returnToProjectGallery();
+    return;
+  }
+  setState({ panel: null });
+}
+
+/** Called when the project sidebar's close animation has finished. */
+export function completeDockClose() {
+  if (!dockClosePending) return;
+  dockClosePending = false;
+  const next = afterDockClose;
+  afterDockClose = null;
+  if (getState().panel?.closing && next) next();
+  else if (getState().panel?.closing) setState({ panel: null, cameraBusy: false });
+}
+
+/**
+ * Fly to a hotspot's inspection view. Project sidebars open only after the camera arrives.
+ * About / Contact still dock on the way in. Skills and Experience keep details on the in-world screen.
+ * A new selection made while a flight is running replaces it from wherever the camera currently is.
  */
 export function inspectHotspot(hotspotOrId) {
   const h = typeof hotspotOrId === "string" ? getHotspot(hotspotOrId) : hotspotOrId;
@@ -199,32 +254,43 @@ export function inspectHotspot(hotspotOrId) {
   if (!h || s.transitioning || h.departmentId !== s.world) return;
   releaseLook();
   clearInput();
+  dockClosePending = false;
+  afterDockClose = null;
 
-  if (s.activeHotspot === h.id && !stationRig.active) {
-    if (usesDockedPanel(h)) setState({ panel: hotspotPanel(h), paused: false });
+  if (s.activeHotspot === h.id && !stationRig.active && !s.panel?.closing) {
+    if (usesDockedPanel(h)) setState({ panel: hotspotPanel(h), paused: false, dockFrame: defersSidebar(h) || s.dockFrame });
     return;
   }
 
   // Only record views the camera actually rested at; a flight being replaced never arrived.
   if (!stationRig.active) {
     const pose = readPose(stationRig);
-    if (pose) viewHistory.push({ pose, hotspotId: s.activeHotspot, panel: s.panel?.dock ? s.panel : null });
+    if (pose) viewHistory.push({ pose, hotspotId: s.activeHotspot, panel: s.panel?.dock && !s.panel.closing ? { ...s.panel, closing: false } : null });
   }
 
+  const deferPanel = defersSidebar(h);
   setState({
     activeHotspot: h.id,
     cameraBusy: true,
     paused: false,
     viewDepth: viewHistory.length,
-    panel: hotspotPanel(h),
+    panel: deferPanel ? null : hotspotPanel(h),
+    dockFrame: deferPanel ? false : s.dockFrame,
   });
 
   const arrive = () => {
-    setState({ cameraBusy: false });
     if (getState().activeHotspot !== h.id) return;
-    if (h.action) h.action();
-    else setState({ panel: hotspotPanel(h) });
-  };
+    if (h.action) {
+    setState({ cameraBusy: false });
+    h.action();
+    return;
+  }
+  setState({
+    cameraBusy: false,
+    panel: hotspotPanel(h),
+    dockFrame: h.departmentId === "projects" && usesDockedPanel(h),
+  });
+};
 
   const started = flyTo(stationRig, {
     position: h.cameraPosition,
@@ -246,26 +312,39 @@ export function inspectFor(type, key) {
   return false;
 }
 
-/** Restore the previous camera view (and its panel). */
+/** Restore the previous camera view. A project sidebar closes fully before the camera moves, then reopens only after arrival. */
 export function goBackView() {
   const s = getState();
-  if (s.transitioning) return;
-  const prev = viewHistory.pop();
-  if (!prev) return;
-  setState({ activeHotspot: prev.hotspotId, viewDepth: viewHistory.length, cameraBusy: true, panel: null });
-  const done = () => {
-    setState({ cameraBusy: false });
-    if (getState().activeHotspot === prev.hotspotId && prev.panel) setState({ panel: prev.panel });
+  if (s.transitioning || s.panel?.closing) return;
+  if (!viewHistory.length) return;
+  const run = () => {
+    const current = getState();
+    const prev = viewHistory.pop();
+    if (!prev) return;
+    setState({ activeHotspot: prev.hotspotId, viewDepth: viewHistory.length, cameraBusy: true, panel: null, dockFrame: false });
+    const done = () => {
+      const openPanel = prev.panel ? { ...prev.panel, closing: false } : null;
+      setState({
+        cameraBusy: false,
+        panel: getState().activeHotspot === prev.hotspotId ? openPanel : null,
+        dockFrame: Boolean(openPanel && openPanel.dock && getState().activeHotspot === prev.hotspotId),
+      });
+    };
+    const started = flyTo(stationRig, {
+      position: prev.pose.position,
+      yaw: prev.pose.yaw,
+      pitch: prev.pose.pitch,
+      pivot: DEPARTMENT_PIVOTS[current.world] ?? null,
+      instant: current.settings.reducedMotion,
+      onArrive: done,
+    });
+    if (!started) done();
   };
-  const started = flyTo(stationRig, {
-    position: prev.pose.position,
-    yaw: prev.pose.yaw,
-    pitch: prev.pose.pitch,
-    pivot: DEPARTMENT_PIVOTS[s.world] ?? null,
-    instant: s.settings.reducedMotion,
-    onArrive: done,
-  });
-  if (!started) done();
+  if (s.world === "projects" && s.panel?.dock) {
+    beginProjectSidebarClose(run);
+    return;
+  }
+  run();
 }
 
 /* ---------------- Overlays ---------------- */
@@ -292,7 +371,7 @@ function returnToProjectGallery() {
       break;
     }
   }
-  setState({ panel: null, activeHotspot: null, viewDepth: viewHistory.length, cameraBusy: true });
+  setState({ panel: null, activeHotspot: null, viewDepth: viewHistory.length, cameraBusy: true, dockFrame: false });
   const layout = getLayout("projects");
   const [px, , pz] = layout.center;
   const pose = gallery?.pose;
@@ -310,16 +389,6 @@ function returnToProjectGallery() {
   if (!started) done();
 }
 
-/** Closing a docked project inspect returns to the gallery; other panels just dismiss. */
-export function closePanel() {
-  const s = getState();
-  if (s.world === "projects" && s.panel?.dock && s.activeHotspot) {
-    returnToProjectGallery();
-    return;
-  }
-  setState({ panel: null });
-}
-
 export function setPaused(paused) {
   if (paused) {
     releaseLook();
@@ -329,7 +398,9 @@ export function setPaused(paused) {
 }
 
 export function resume() {
-  setState({ paused: false, panel: null });
+  dockClosePending = false;
+  afterDockClose = null;
+  setState({ paused: false, panel: null, dockFrame: false });
 }
 
 /* ---------------- Click navigation ---------------- */
@@ -356,7 +427,9 @@ export function openProject(projectId) {
 /** Home: close everything and show the hub overview with the character. */
 export function goHome() {
   const s = getState();
-  setState({ panel: null, paused: false, activeHotspot: null });
+  dockClosePending = false;
+  afterDockClose = null;
+  setState({ panel: null, paused: false, activeHotspot: null, dockFrame: false });
   if (s.world !== "hub") returnToHub();
   else {
     cancelFlight(stationRig);
@@ -383,6 +456,8 @@ export function exitExplore() {
   releaseLook();
   clearInput();
   cancelFlight(stationRig);
+  dockClosePending = false;
+  afterDockClose = null;
   setState({
     mode: "guided",
     world: "hub",
@@ -390,6 +465,7 @@ export function exitExplore() {
     activeHotspot: null,
     viewDepth: 0,
     cameraBusy: false,
+    dockFrame: false,
     paused: false,
     focused: null,
     transitioning: false,

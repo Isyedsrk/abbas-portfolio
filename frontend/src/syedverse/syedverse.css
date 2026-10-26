@@ -1017,6 +1017,40 @@ body.sv-body {
 .sv-panel--dock {
   width: 100%;
   max-width: none;
+  animation: sv-dock-in 0.38s ease-out;
+}
+
+.sv-panel--dock.is-closing {
+  pointer-events: none;
+  animation: sv-dock-out 0.34s ease-in forwards;
+}
+
+@keyframes sv-dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes sv-dock-out {
+  to {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes sv-dock-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes sv-dock-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(32px);
+  }
 }
 
 .sv-panel__sub {
@@ -1233,50 +1267,9 @@ body.sv-body {
   z-index: 26;
 }
 
-.sv-joy {
-  position: absolute;
-  left: 22px;
-  bottom: 26px;
-  width: 128px;
-  height: 128px;
-  border-radius: 50%;
-  border: 1px solid rgba(125, 211, 252, 0.35);
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.12), rgba(4, 9, 16, 0.55));
-  touch-action: none;
-}
-
-.sv-joy__knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
-  border-radius: 50%;
-  background: rgba(34, 211, 238, 0.4);
-  border: 1px solid #67e8f9;
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
-}
-
-.sv-touch__rise {
-  position: absolute;
-  right: 18px;
-  bottom: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.sv-touch__rise .sv-btn {
-  width: 52px;
-  height: 52px;
-  font-size: 1.1rem;
-  touch-action: none;
-}
-
 .sv-touch__hint {
   position: absolute;
-  bottom: 168px;
+  bottom: 108px;
   left: 22px;
   margin: 0;
   font-size: 0.78rem;
@@ -1372,6 +1365,10 @@ body.sv-body {
   .sv-panel--dock {
     border-radius: 14px 14px 0 0;
     height: 100%;
+    animation-name: sv-dock-in-up;
+  }
+  .sv-panel--dock.is-closing {
+    animation-name: sv-dock-out-down;
   }
   .sv-welcome {
     bottom: 12px;
@@ -1379,6 +1376,166 @@ body.sv-body {
   }
   .sv-welcome__actions .sv-btn {
     flex: 1 1 calc(50% - 0.5rem);
+  }
+}
+
+/* Phone inspect: scene on top, scrollable details below. Tablets keep the dock. */
+@media (max-width: 767px) {
+  .sv-root.sv-inspect {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sv-root.sv-inspect .sv-scene {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    height: max(190px, min(48vh, calc(100vh - 230px)));
+    height: max(190px, min(48dvh, calc(100dvh - 230px)));
+    overflow: hidden;
+  }
+
+  .sv-root.sv-inspect .sv-main {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sv-root.sv-inspect .sv-hud__tl,
+  .sv-root.sv-inspect .sv-hud__tr,
+  .sv-root.sv-inspect .sv-hud__bl,
+  .sv-root.sv-inspect .sv-hud__bc,
+  .sv-root.sv-inspect .sv-crosshair,
+  .sv-root.sv-inspect .sv-touch {
+    display: none;
+  }
+
+  .sv-root.sv-inspect .sv-dock {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .sv-root.sv-inspect .sv-panel--dock {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .sv-root.sv-inspect .sv-panel__header {
+    flex: none;
+    padding: 0.85rem 1rem 0.7rem;
+  }
+
+  .sv-root.sv-inspect .sv-panel__header > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sv-root.sv-inspect .sv-panel__title,
+  .sv-root.sv-inspect .sv-panel__sub {
+    overflow-wrap: anywhere;
+    letter-spacing: 0.01em;
+  }
+
+  .sv-root.sv-inspect .sv-panel__title {
+    font-size: 1.28rem;
+    line-height: 1.2;
+  }
+
+  .sv-root.sv-inspect .sv-panel--project .sv-panel__headactions {
+    display: none;
+  }
+
+  .sv-root.sv-inspect .sv-panel__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.9rem 1rem calc(1.1rem + env(safe-area-inset-bottom));
+  }
+
+  .sv-root.sv-inspect .sv-panel__body img,
+  .sv-root.sv-inspect .sv-panel__body video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sv-root.sv-inspect .sv-modal {
+    z-index: 40;
+  }
+
+  .sv-root.sv-inspect .pf-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .sv-root.sv-inspect .pf-detail__top,
+  .sv-root.sv-inspect .pf-detail__header {
+    display: contents;
+  }
+
+  .sv-root.sv-inspect .pf-detail__title,
+  .sv-root.sv-inspect .pf-detail__sub {
+    display: none;
+  }
+
+  .sv-root.sv-inspect .pf-badges {
+    order: 1;
+  }
+
+  .sv-root.sv-inspect .pf-detail__eyebrow {
+    order: 2;
+    margin: 0;
+  }
+
+  .sv-root.sv-inspect .pf-tabs {
+    order: 3;
+  }
+
+  .sv-root.sv-inspect .pf-tabpanel {
+    order: 4;
+    min-width: 0;
+  }
+
+  .sv-root.sv-inspect .pf-note {
+    order: 5;
+  }
+
+  .sv-root.sv-inspect .pf-detail__actions {
+    order: 6;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .sv-root.sv-inspect .pf-detail__top > .pf-btn {
+    order: 7;
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .sv-root.sv-inspect .pf-detail__actions .pf-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
   }
 }
 
@@ -1394,9 +1551,33 @@ body.sv-body {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
+  .sv-hud__bl {
+    display: none;
+  }
+
+  .sv-portal-key {
+    gap: 0.4rem;
+    max-width: calc(100vw - 16px);
+  }
+
+  .sv-portal-key .sv-hint {
+    white-space: nowrap;
+    font-size: clamp(0.68rem, 3.15vw, 0.85rem);
+    padding: 0.32rem 0.55rem;
+  }
+
   .sv-portal-key__list {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 0.28rem;
+    max-width: 100%;
+  }
+
+  .sv-portal-key__item {
+    white-space: nowrap;
+    font-size: 0.7rem;
+    gap: 0.28rem;
+    padding: 0.28rem 0.42rem 0.28rem 0.32rem;
   }
 }
 

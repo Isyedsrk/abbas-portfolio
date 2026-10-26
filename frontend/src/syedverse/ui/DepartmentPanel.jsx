@@ -1,12 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import useMobileInspect from "../useMobileInspect";
 import ProjectGallery from "../../components/portfolio/ProjectGallery";
 import ProjectDetail from "../../components/portfolio/ProjectDetail";
 import { AboutContent, ContactCard, ExperienceTimeline, SkillsExplorer } from "../../components/portfolio/Sections";
 import { getProject } from "../../data/portfolio";
 import { getDepartment } from "../layouts";
 import { getHotspot } from "../hotspots";
-import { closePanel, goHome, inspectFor, inspectHotspot, openProject, updatePanel } from "../actions";
-import { setState, useStore } from "../store";
+import { closePanel, completeDockClose, goBackView, goHome, inspectFor, inspectHotspot, openProject, updatePanel } from "../actions";
+import { getState, setState, useStore } from "../store";
 import { Settings } from "./PauseMenu";
 
 const TITLES = {
@@ -126,20 +127,73 @@ function PanelBody({ panel, filter }) {
  * Detail panel docked beside the 3D view after a hotspot inspection. No backdrop and no focus trap,
  * so the scene stays interactive (other hotspots, drag-look, HUD).
  */
-export function DepartmentDetailPanel({ panel, filter, isTouch }) {
+export function DepartmentDetailPanel({ panel, filter, isTouch, onClose }) {
   const scrollRef = useRef(null);
+  const panelRef = useRef(null);
+  const [localClosing, setLocalClosing] = useState(false);
+  const closing = Boolean(panel.closing || localClosing);
   const hotspot = getHotspot(panel.hotspotId);
   const dept = getDepartment(panel.type);
   const color = dept?.color ?? "#22d3ee";
   const key = `${panel.hotspotId}-${panel.view ?? ""}-${panel.projectId ?? ""}`;
+  const projectDetail = panel.type === "projects" && panel.view === "detail";
+
+  useEffect(() => {
+    setLocalClosing(false);
+  }, [panel.hotspotId]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 });
   }, [key]);
 
+  useEffect(() => {
+    if (!closing) return undefined;
+    const node = panelRef.current;
+    const finish = () => {
+      if (onClose && localClosing) onClose();
+      else completeDockClose();
+    };
+    if (!node) {
+      finish();
+      return undefined;
+    }
+    const duration = Number.parseFloat(getComputedStyle(node).animationDuration) || 0;
+    if (duration === 0) {
+      finish();
+      return undefined;
+    }
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      finish();
+    };
+    const onEnd = (event) => {
+      if (event.target !== node) return;
+      done();
+    };
+    node.addEventListener("animationend", onEnd);
+    const timer = window.setTimeout(done, duration * 1000 + 80);
+    return () => {
+      node.removeEventListener("animationend", onEnd);
+      window.clearTimeout(timer);
+    };
+  }, [closing, localClosing, onClose]);
+
+  const requestClose = () => {
+    if (closing) return;
+    if (onClose) setLocalClosing(true);
+    else closePanel();
+  };
+
   return (
     <aside className="sv-dock" aria-label={`${hotspot?.title ?? TITLES[panel.type]} details`}>
-      <section className="sv-panel sv-panel--dock" style={{ "--dept": color }} key={panel.hotspotId}>
+      <section
+        ref={panelRef}
+        className={`sv-panel sv-panel--dock${projectDetail ? " sv-panel--project" : ""}${closing ? " is-closing" : ""}`}
+        style={{ "--dept": color }}
+        key={panel.hotspotId}
+      >
         <header className="sv-panel__header">
           <div>
             <p className="sv-panel__eyebrow">
@@ -149,7 +203,7 @@ export function DepartmentDetailPanel({ panel, filter, isTouch }) {
             {hotspot?.subtitle ? <p className="sv-panel__sub">{hotspot.subtitle}</p> : null}
           </div>
           <div className="sv-panel__headactions">
-            <button type="button" className="sv-btn sv-btn--ghost" onClick={closePanel} aria-label="Close details and keep exploring">
+            <button type="button" className="sv-btn sv-btn--ghost" onClick={requestClose} disabled={closing} aria-label="Close details and keep exploring">
               Close ✕{isTouch ? null : <kbd>Esc</kbd>}
             </button>
           </div>
@@ -162,11 +216,18 @@ export function DepartmentDetailPanel({ panel, filter, isTouch }) {
   );
 }
 
+function leaveInWorldInspect() {
+  if (getState().viewDepth > 0) goBackView();
+  else setState({ activeHotspot: null, cameraBusy: false });
+}
+
 export default function DepartmentPanel() {
   const panel = useStore((s) => s.panel);
   const world = useStore((s) => s.world);
+  const activeHotspot = useStore((s) => s.activeHotspot);
   const filter = useStore((s) => s.projectFilter);
   const isTouch = useStore((s) => s.isTouch);
+  const mobile = useMobileInspect();
   const ref = useRef(null);
   const scrollRef = useRef(null);
   const modal = Boolean(panel && !panel.dock);
@@ -176,6 +237,21 @@ export default function DepartmentPanel() {
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 });
   }, [detailId, panel?.type]);
+
+  const inWorldInspect = mobile && (world === "skills" || world === "experience") && activeHotspot && !panel;
+  if (inWorldInspect) {
+    const hotspot = getHotspot(activeHotspot);
+    if (hotspot?.panel && hotspot.departmentId === world) {
+      return (
+        <DepartmentDetailPanel
+          panel={{ ...hotspot.panel, dock: true, hotspotId: hotspot.id }}
+          filter={filter}
+          isTouch={isTouch}
+          onClose={leaveInWorldInspect}
+        />
+      );
+    }
+  }
 
   if (!panel) return null;
   if (world === "skills" || world === "experience") return null;

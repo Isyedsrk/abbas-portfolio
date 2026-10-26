@@ -50,6 +50,7 @@ function Marker({ m, index }) {
             work
               ? [
                   { kind: "lead", text: `${work.company} · ${work.location}` },
+                  { kind: "dates", text: `${work.start} – ${work.end}` },
                   { kind: "label", text: "Responsibilities" },
                   ...work.highlights.map((h) => ({ kind: "bullet", text: h })),
                   ...(related.length
