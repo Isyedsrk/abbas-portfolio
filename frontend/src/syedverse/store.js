@@ -25,6 +25,7 @@ const defaultSettings = {
   sensitivity: 1,
   invertY: false,
   showControls: true,
+  sound: true,
   reducedMotion: Boolean(prefersReducedMotion),
 };
 

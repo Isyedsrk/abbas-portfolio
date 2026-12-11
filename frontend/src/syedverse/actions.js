@@ -3,6 +3,7 @@ import { HUB_VIEW, getLayout, hubPortals } from "./layouts";
 import { clearInput } from "./input";
 import { cancelFlight, flyTo, readPose, resetGalleryOrbit, resetHubOrbit, restoreHubCamera, stationRig, syncGalleryOrbitFromPose } from "./camera/cameraRig";
 import { DEPARTMENT_PIVOTS, findHotspotFor, getHotspot } from "./hotspots";
+import { playHubAmbient, playPortalEntry, stopStationAudio } from "./audio";
 
 /* ---------------- Pointer lock ---------------- */
 
@@ -83,6 +84,9 @@ export function goTo(world, { spawn, glide = false } = {}) {
   dockClosePending = false;
   afterDockClose = null;
   const reduce = s.settings.reducedMotion;
+  const crossing = s.world !== world;
+  // Hub ↔ department (and department ↔ department) fades use the portal cue.
+  if (crossing) playPortalEntry();
   setState({
     transitioning: true,
     panel: null,
@@ -124,7 +128,11 @@ export function goTo(world, { spawn, glide = false } = {}) {
       hubRestore: world === "hub",
     }));
     markVisited(world);
-    window.setTimeout(() => setState({ transitioning: false, hubRestore: false }), reduce ? 0 : FADE_MS);
+    window.setTimeout(() => {
+      setState({ transitioning: false, hubRestore: false });
+      // Fully inside the destination (hub or department): ambient resumes.
+      if (crossing) playHubAmbient();
+    }, reduce ? 0 : FADE_MS);
   }, reduce ? 0 : FADE_MS);
 }
 
@@ -144,19 +152,18 @@ export function enterPortal(id) {
   if (!portal) return;
   releaseLook();
   clearInput();
+  // Approach: hub ambient → portal entry for every department ring.
+  playPortalEntry();
   setState({ panel: null, paused: false, cameraBusy: true, hoveredPortal: id });
   const started = flyTo(stationRig, {
     ...portal.entry,
     instant: s.settings.reducedMotion,
     onArrive: () => {
-      setState({ cameraBusy: false });
+      // Keep portal audio through the world fade; goTo clears cameraBusy.
       enterDepartment(id);
     },
   });
-  if (!started) {
-    setState({ cameraBusy: false });
-    enterDepartment(id);
-  }
+  if (!started) enterDepartment(id);
 }
 
 /** Department exit portal: approach it, then return to the hub. */
@@ -164,6 +171,8 @@ export function leaveDepartment() {
   const s = getState();
   if (s.transitioning || s.world === "hub") return;
   const exit = getLayout(s.world).exitPortal;
+  // Exit: department ambient → portal entry, then hub ambient after arrival.
+  playPortalEntry();
   setState({ panel: null, cameraBusy: true, activeHotspot: null });
   const [x, , z] = exit.position;
   const fz = Math.cos(exit.rotY);
@@ -172,14 +181,10 @@ export function leaveDepartment() {
     lookAt: [x, 1.15, z],
     instant: s.settings.reducedMotion,
     onArrive: () => {
-      setState({ cameraBusy: false });
       returnToHub();
     },
   });
-  if (!started) {
-    setState({ cameraBusy: false });
-    returnToHub();
-  }
+  if (!started) returnToHub();
 }
 
 /** Skills and Experience show details on the in-world screen; only other departments dock a sidebar. */
@@ -395,6 +400,7 @@ export function setPaused(paused) {
     clearInput();
   }
   setState({ paused });
+  // Audio pause/resume is handled by useAmbientAudio watching `paused`.
 }
 
 export function resume() {
@@ -458,6 +464,7 @@ export function exitExplore() {
   cancelFlight(stationRig);
   dockClosePending = false;
   afterDockClose = null;
+  stopStationAudio();
   setState({
     mode: "guided",
     world: "hub",

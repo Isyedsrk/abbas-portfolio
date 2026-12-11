@@ -37,9 +37,12 @@ export function Settings() {
             <input type="checkbox" checked={settings.showControls} onChange={(e) => updateSettings({ showControls: e.target.checked })} />
             Show controls guide while exploring
           </label>
+          <label className="sv-field sv-field--check">
+            <input type="checkbox" checked={settings.sound !== false} onChange={(e) => updateSettings({ sound: e.target.checked })} />
+            Ambient sound (hub &amp; portals)
+          </label>
         </>
       ) : null}
-      <p className="sv-panel__hint">This site has no sound.</p>
     </div>
   );
 }

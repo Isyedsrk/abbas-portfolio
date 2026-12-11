@@ -8,6 +8,7 @@ import TouchControls from "./ui/TouchControls";
 import PauseMenu from "./ui/PauseMenu";
 import useStationKeys from "./useStationKeys";
 import useViewHistory from "./useViewHistory";
+import useAmbientAudio from "./useAmbientAudio";
 import { getDepartment } from "./layouts";
 import { setState, useStore } from "./store";
 import { bindLeave3D } from "./actions";
@@ -89,6 +90,7 @@ export default function SyedverseApp() {
   useStationKeys();
   useViewHistory();
   usePageTitle();
+  useAmbientAudio(sceneReady);
 
   useEffect(() => {
     if (!webgl) return;
